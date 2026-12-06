@@ -4,14 +4,14 @@ echo     Grading Application
 echo ================================
 
 REM Create output directory if it doesn't exist
-if not exist out mkdir out
+if not exist bin mkdir bin
 
 REM Compile all Java source files
 echo Compiling Java files...
 
 dir /s /b src\*.java > sources.txt
 
-javac -cp "lib\sqlite-jdbc-3.54.1.0.jar" -d out @sources.txt
+javac -cp "lib\sqlite-jdbc-3.54.1.0.jar" -d bin @sources.txt
 
 if errorlevel 1 (
     echo.
@@ -25,7 +25,7 @@ REM Run application
 echo.
 echo Starting application...
 
-java -cp "out;lib\sqlite-jdbc-3.54.1.0.jar" Main
+java -cp "bin;lib\sqlite-jdbc-3.54.1.0.jar" Main
 
 del sources.txt
 
