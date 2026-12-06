@@ -2,7 +2,10 @@ package db;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
 
 import models.*;
 
@@ -43,6 +46,58 @@ public class DatabaseManager {
             "earned_points = excluded.earned_points";
 
         return executeUpdate(sql, grade.getStudent().getuNumber(), grade.getAssignment().getName(), grade.getEarnedPoints());
+    }
+
+    public static boolean saveGradeScale(FinalGradeScale scale) {
+        String sql =
+            "INSERT INTO GradeThresholds (letter, min_percent) " +
+            "VALUES (?, ?) " +
+            "ON CONFLICT(letter) DO UPDATE SET " +
+            "min_percent = excluded.min_percent";
+
+        // Save every letter in one transaction. If anything fails, nothing is
+        // committed, so the database never holds a half-updated scale.
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            conn.setAutoCommit(false);
+
+            for (Map.Entry<String, Double> entry : scale.getThresholds().entrySet()) {
+                ps.setString(1, entry.getKey());
+                ps.setDouble(2, entry.getValue());
+                ps.executeUpdate();
+            }
+
+            conn.commit();
+
+        } catch (SQLException e) {
+            System.out.println("Error saving grade scale: " + e.getMessage());
+            return false;
+        }
+        return true;
+    }
+
+    // Returns the saved grade scale, or the standard scale if none has been saved yet
+    public static FinalGradeScale loadGradeScale() {
+        String sql = "SELECT letter, min_percent FROM GradeThresholds";
+        Map<String, Double> saved = new HashMap<>();
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                saved.put(rs.getString("letter"), rs.getDouble("min_percent"));
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error loading grade scale: " + e.getMessage());
+        }
+
+        if (saved.isEmpty()) {
+            return new FinalGradeScale();
+        }
+        return new FinalGradeScale(saved);
     }
 
     private static boolean executeUpdate(String sql, Object... params) {
