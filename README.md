@@ -1,6 +1,8 @@
 ## Team4-CS611: Grading Project
 A Java-based grading application built with **Java Swing** and **SQLite**. The application allows a professor to manage students, assignments, and grades, with suppor for CSV inpport and export.
 
+**Design:** [UML diagram](https://app.diagrams.net/#G15ATICvKFFo5dZmIzSZLSO5TXoMZh4DR4#%7B%22pageId%22%3A%228IsZvk6G2UmOTZ6YPi0y%22%7D) · [Figma mockups](https://www.figma.com/design/SEI5tilaBBVmcwvCpFJhJr/CS611-Grade-App-Design?node-id=0-1&t=PodoaUGtJRwdJP87-1)
+
 ## Table of Contents
 
 1. [Project Structure](#project-structure)
