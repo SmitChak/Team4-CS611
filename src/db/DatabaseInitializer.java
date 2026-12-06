@@ -5,8 +5,8 @@ import java.sql.Statement;
 import java.sql.SQLException;
 
 /**
- * Initialize the database. 
- * [Only need to be ran once OR if /data/grading.db does not exist.]
+ * Initialize the database.
+ * [Safe to run on every startup: tables that already exist are left alone.]
  */
 public class DatabaseInitializer {
 
@@ -43,6 +43,13 @@ public class DatabaseInitializer {
             "FOREIGN KEY (assignment_name) REFERENCES Assignments(assignment_name), " +
             "UNIQUE(u_number, assignment_name))";
 
+        // One row per letter grade: the minimum percentage for that letter.
+        // One shared scale for now; add a course_id column once Courses exist.
+        String createGradeThresholds =
+            "CREATE TABLE IF NOT EXISTS GradeThresholds (" +
+            "letter TEXT PRIMARY KEY, " +
+            "min_percent REAL NOT NULL CHECK(min_percent >= 0 AND min_percent <= 100))";
+
         try (Connection connection = DatabaseConnection.getConnection();
              Statement statement = connection.createStatement()) {
 
@@ -50,8 +57,9 @@ public class DatabaseInitializer {
             statement.execute(createStudents);
             statement.execute(createAssignments);
             statement.execute(createGrades);
+            statement.execute(createGradeThresholds);
 
-            System.out.println("Database and tables created successfully!");
+            System.out.println("Database tables are ready.");
 
         } catch (SQLException e) {
             System.out.println("Database initialization failed:");
