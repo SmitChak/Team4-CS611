@@ -1,249 +1,221 @@
 # Grading System Design
 
-The diagrams below are written in [Mermaid](https://mermaid.js.org/), so GitHub renders them directly. They can also be pasted into draw.io (**Arrange → Insert → Mermaid**).
+This document describes the design of the Grading System following the team's UML class diagram. It explains what each class is for, how the classes relate to each other, and how the professor moves between screens. You can find these features in [DesignRequirements.md](../DesignRequirements.md).
 
-## Class Diagrams
+## UML Class Diagram
 
-The design is split into three diagrams, one per layer, to keep each one readable.
+![UML class diagram of the Grading System](uml-class-diagram.png)
 
-How to read them:
-- Each class's fields and methods appear in the diagram for its own layer. When a class from another layer is referenced, it appears as a name-only box.
-- `<<planned>>` marks classes that are in the design but not implemented yet.
-- Visibility: `-` private, `+` public, `~` package-private. A trailing `$` means static.
-- Getters, setters, and Swing widget fields (buttons, text fields, panels) are left out.
+The editable diagram is in [draw.io](https://app.diagrams.net/#G15ATICvKFFo5dZmIzSZLSO5TXoMZh4DR4).
 
-### GUI Layer
+## Overview
 
-Every screen extends `BaseFrame`, which builds the shared BU header and provides styled buttons, labels, and input fields. Navigation between screens is shown in [Screen Flow](#screen-flow).
+The Grading System is a desktop application for a single professor. Its classes fall into three groups:
 
-```mermaid
-classDiagram
-    class JFrame {
-        <<Swing>>
-    }
+- **Screens** (`LoginFrame`, `DashboardFrame`, `CreateCourseFrame`, `CourseFrame`, `AssignmentFrame`): the windows the professor works in. `Main` starts the application by creating the login screen.
+- **Model classes** (`Instructor`, `Course`, `Student`, `Assignment`, `AssignmentType`, `Grade`, `FinalGradeScale`): the information the system manages, and the grade calculations.
+- **Data classes** (`FileLoader`, `DatabaseConnection`, `DatabaseInitializer`, `DatabaseManager`): reading CSV files and storing data in a SQLite database, so the professor's data is still there the next time the application opens.
 
-    class BaseFrame {
-        <<abstract>>
-        -headerPanel: JPanel
-        -contentPanel: JPanel
-        -title: String
-        -width: int
-        -height: int
-        ~BaseFrame(String title, int width, int height)
-        -intializeFrame() void
-        ~createHeader(String title, String subtitle) void
-        ~createButton(String text) JButton
-        ~createLabel(String text) JLabel
-        ~createdTextField() JTextField
-        ~creatPasswordField() JPasswordField
-        ~showMessages(String message) JLabel
-        ~setErrorMessage(String message) JLabel
-        ~setOKMessage(String message) JLabel
-    }
+`Course` is at the center of the design. Each course holds its students, assignments, grades, and letter-grade scale. The course screens display and edit a course, and the data classes load and save its contents.
 
-    class LoginFrame {
-        ~instructor: Instructor
-        ~initializeLoginForm() void
-        ~initializeListeners() void
-        ~handleLogin() void
-        ~showDashboard() void
-    }
+## Classes
 
-    class DashboardFrame {
-        <<planned>>
-        -instructor: Instructor
-        +displayCourses() void
-        +createCourse() void
-        +openCourse(Course course) void
-        +logout() void
-    }
+### Screens
 
-    class CreateCourseFrame {
-        <<planned>>
-        +getCourseDetails() void
-    }
+#### Main
 
-    class CourseFrame {
-        <<planned>>
-        -course: Course
-        +displayCourseDetails() void
-        +manageStudents() void
-        +manageAssignments() void
-        +manageGrades() void
-        +backToDashboard() void
-    }
+The entry point of the application. It creates the `LoginFrame`, the first screen the professor sees.
 
-    class AssignmentFrame {
-        <<planned>>
-        -course: Course
-        +displayAssignments() void
-        +editAssignment() void
-        +deleteAssignment() void
-        +editGradeScale() void
-    }
+#### LoginFrame
 
-    class Instructor
-    class Course
-    class FileLoader
-    class DatabaseManager
+The sign-in screen. Only the professor can sign in.
 
-    JFrame <|-- BaseFrame
-    BaseFrame <|-- LoginFrame
-    BaseFrame <|-- DashboardFrame
-    BaseFrame <|-- CreateCourseFrame
-    BaseFrame <|-- CourseFrame
-    BaseFrame <|-- AssignmentFrame
+- `instructor`: the instructor whose credentials are checked.
+- `authenticate()`: checks the email and password the professor entered against the `Instructor`. If they match, the `DashboardFrame` opens.
 
-    LoginFrame --> Instructor : authenticates
-    DashboardFrame --> Instructor : shows courses for
-    CreateCourseFrame ..> Course : creates
-    CreateCourseFrame ..> FileLoader : imports CSV
-    CourseFrame --> Course : displays and manages
-    AssignmentFrame --> Course : edits
-    AssignmentFrame ..> DatabaseManager : saves changes
-```
+#### DashboardFrame
 
-### Domain Model
+The home screen after signing in, where the professor chooses what to do next.
 
-A `Course` owns its assignments, grades, and letter-grade scale. Students can be enrolled in more than one course. Each `Grade` links one student to one assignment.
+- `instructor`: the signed-in professor.
+- `displayCourses()`: lists the professor's current and past courses.
+- `createCourse()`: opens the `CreateCourseFrame`.
+- `openCourse()`: opens the `CourseFrame` for the selected course.
+- `logout()`: signs the professor out and returns to the login screen.
 
-```mermaid
-classDiagram
-    class Instructor {
-        -userName: String
-        -password: String
-        +authenticateUser(String userName, String pwd) boolean
-    }
+#### CreateCourseFrame
 
-    class Course {
-        <<planned>>
-        -name: String
-        -courseNumber: String
-        -startDate: Date
-        -endDate: Date
-        -notes: String
-        -categoryWeights: Map~AssignmentType, Double~
-        -gradeScale: FinalGradeScale
-        +getStudents() List~Student~
-        +getAssignments() List~Assignment~
-        +getGrades() List~Grade~
-        +calculateFinalGrades() void
-        +getLetterGrade(Student student) String
-    }
+The form for adding a new course.
 
-    class Student {
-        -firstName: String
-        -lastName: String
-        -uNumber: String
-        -email: String
-        -note: String
-    }
+- `getCourseDetails()`: collects the course information the professor enters, such as the course name, course number, and start and end dates.
 
-    class Assignment {
-        -name: String
-        -maxPoints: double
-        -type: AssignmentType
-    }
+The screen uses `FileLoader` to import the course's students and grades from a CSV file, then creates the new `Course`.
 
-    class AssignmentType {
-        <<enumeration>>
-        INDEPENDENT_ASSIGNMENTS
-        MIDTERM
-        FINAL
-        UNASSIGNED
-    }
+#### CourseFrame
 
-    class Grade {
-        -student: Student
-        -assignment: Assignment
-        -earnedPoints: double
-        +getPercentage() double
-    }
+The main screen for working with one course.
 
-    class FinalGradeScale {
-        <<planned>>
-        -thresholds: Map~String, Double~
-        +setThreshold(String letter, double minPercent) void
-        +getLetterGrade(double percent) String
-    }
+- `course`: the course being viewed.
+- `displayCourseDetails()`: shows the course's information.
+- `manageStudents()`: lets the professor view students, remove them, and write notes about them. New students are added by importing a CSV file.
+- `manageAssignments()`: opens the `AssignmentFrame`.
+- `manageGrades()`: shows students' grades, calculates final grades, and lets the professor adjust a student's final grade.
+- `backToDashboard()`: returns to the `DashboardFrame`.
 
-    Instructor "1" --> "*" Course : teaches
-    Course "*" -- "*" Student : enrolls
-    Course "1" *-- "*" Assignment
-    Course "1" *-- "*" Grade
-    Course "1" *-- "1" FinalGradeScale
-    Grade "*" --> "1" Student
-    Grade "*" --> "1" Assignment
-    Assignment --> AssignmentType
-```
+#### AssignmentFrame
 
-### Data and Startup
+Where the professor manages a course's assignments and letter-grade scale.
 
-On startup, `Main` creates the database if needed and loads CSV data. `FileLoader` turns each CSV row into model objects and saves them through `DatabaseManager`. `saveGradeScale()` and `loadGradeScale()` are planned.
+- `course`: the course whose assignments are shown.
+- `fileLoader`: used to save changes.
+- `displayAssignment()`: shows the course's assignments.
+- `editAssignment()`: changes an assignment's details, such as its type and weight.
+- `deleteAssignment()`: removes an assignment.
+- `editGradeScale()`: changes the letter-grade cutoffs in the course's `FinalGradeScale`.
 
-```mermaid
-classDiagram
-    class Main {
-        +main(String[] args)$ void
-    }
+### Model Classes
 
-    class FileLoader {
-        -students: Map~String, Student~$
-        -assignments: Map~String, Assignment~$
-        +readCSV(String file)$ void
-    }
+#### Instructor
 
-    class DatabaseConnection {
-        -URL: String$
-        +getConnection()$ Connection
-    }
+The professor who uses the system. It stores the login credentials, `email` and `password`, that `LoginFrame` checks.
 
-    class DatabaseInitializer {
-        +initialize()$ void
-    }
+#### Course
 
-    class DatabaseManager {
-        +saveStudent(Student student)$ boolean
-        +saveAssignment(Assignment assignment)$ boolean
-        +saveGrade(Grade grade)$ boolean
-        +saveGradeScale(FinalGradeScale scale)$ boolean
-        +loadGradeScale()$ FinalGradeScale
-        -executeUpdate(String sql, Object... params)$ boolean
-    }
+One course taught in one semester.
 
-    class LoginFrame
-    class Student
-    class Assignment
-    class Grade
+- `name`, `courseNum`: the course's name and number.
+- `startDate`, `endDate`: when the course runs, which places it in a current or past semester.
+- `notes`: the professor's notes about the course.
+- `getStudents()`, `getAssignments()`, `getGrades()`: return the course's students, assignments, and grades.
+- `calculateFinalGrades()`: computes each student's final grade from their assignment grades and the assignment weights.
+- `getLetterGrade()`: converts a final grade into a letter using the course's `FinalGradeScale`.
 
-    Main ..> LoginFrame : will open
-    Main ..> DatabaseInitializer : initializes DB
-    Main ..> FileLoader : loads CSV
-    FileLoader ..> Student : creates
-    FileLoader ..> Assignment : creates
-    FileLoader ..> Grade : creates
-    FileLoader ..> DatabaseManager : saves via
-    DatabaseInitializer ..> DatabaseConnection : uses
-    DatabaseManager ..> DatabaseConnection : uses
-```
+#### Student
+
+A student enrolled in a course.
+
+- `firstName`, `lastName`, `email`: the student's name and email address.
+- `UIN`: the student's university ID number.
+- `notes`: notes the professor writes about the student.
+
+#### Assignment
+
+A graded piece of work in a course.
+
+- `name`: the assignment's name.
+- `assignmentType`: its category, from `AssignmentType`.
+- `maxPoints`: the number of points possible.
+- `weight`: how much the assignment counts toward the final grade.
+
+#### AssignmentType
+
+An enumeration of assignment categories. The design requirements list Homework, Midterm, Final, Project, and Misc.
+
+<!-- TODO(Ian): the team diagram doesn't list the enum values; confirm the categories with the team. -->
+
+#### Grade
+
+One student's score on one assignment.
+
+- `student`, `assignment`: whose score it is, and for which assignment.
+- `pointsEarned`: the points the student received.
+- `calculatePercentage()`: returns the points earned as a percentage of the assignment's `maxPoints`.
+
+#### FinalGradeScale
+
+The letter-grade scale for a course.
+
+- `thresholds`: maps each letter grade to the minimum percentage needed to earn it.
+- `setThreshold()`: changes the cutoff for one letter.
+- `getLetterGrade()`: returns the letter for a final percentage.
+
+The default is the standard scale:
+
+| Letter | Percentage |
+|---|---|
+| A | 93 and above |
+| A- | 90–92 |
+| B+ | 87–89 |
+| B | 83–86 |
+| B- | 80–82 |
+| C+ | 77–79 |
+| C | 73–76 |
+| C- | 70–72 |
+| D+ | 67–69 |
+| D | 63–66 |
+| D- | 60–62 |
+| F | below 60 |
+
+Percentages are rounded to the nearest whole number before the lookup, so 89.5 earns an A-. A percentage exactly on a cutoff earns that letter, and totals above 100 (from bonus points) earn the top letter. When the professor changes a cutoff, it must stay between 0 and 100 and in order with the letters above and below it. F always starts at 0, so every grade receives a letter. The scale is saved in the database, so the professor's changes are kept between sessions.
+
+### Data Classes
+
+#### FileLoader
+
+Reads CSV files of student and grade data.
+
+- `parseCsv()`: reads each row of a CSV file. A row holds a student's name, ID, and email, an assignment name, and the score as points earned out of points possible. Each row becomes `Student`, `Assignment`, and `Grade` objects, which are passed to `DatabaseManager` to be stored.
+
+#### DatabaseConnection
+
+Connects the application to its SQLite database.
+
+- `URL`: the location of the database file.
+- `getConnection()`: opens a connection to the database.
+
+#### DatabaseInitializer
+
+- `initialize()`: creates the database tables when the application starts.
+
+#### DatabaseManager
+
+Saves the application's data to the database.
+
+- `saveStudent()`, `saveAssignment()`, `saveGrade()`: store a student, an assignment, or a grade.
+- `executeUpdate()`: the shared helper that runs each database update.
+
+It also saves and loads the `FinalGradeScale`.
+
+<!-- TODO(Ian): the team diagram doesn't show the grade-scale save/load methods yet; ask the team to add them. -->
+
+## Relationships
+
+- **A course contains its contents.** A `Course` holds many `Assignment`s, many `Grade`s, and exactly one `FinalGradeScale`. These belong to the course.
+- **Students and courses are many-to-many.** A course has many students, and a student can take more than one course.
+- **A grade links a student to an assignment.** Each `Grade` refers to one `Student` and one `Assignment`.
+- **Each assignment has a type** from `AssignmentType`.
+- **Screens hold what they work on.** `LoginFrame` and `DashboardFrame` hold the `Instructor`. `CourseFrame` and `AssignmentFrame` hold the `Course`.
+- **Screens use the data classes.** `CreateCourseFrame` creates a `Course` and imports its data with `FileLoader`. `AssignmentFrame` saves its changes through `FileLoader`.
+- **Data flows into the database.** `FileLoader` passes what it reads to `DatabaseManager`. `DatabaseConnection` provides the connections used by `DatabaseInitializer`, which sets up the tables, and `DatabaseManager`, which writes to them.
+
+## From Scores to Letter Grades
+
+1. Each `Grade` converts the points earned into a percentage of the assignment's maximum points (`calculatePercentage()`).
+2. `Course.calculateFinalGrades()` combines each student's assignment percentages, using each assignment's `weight`, into a final percentage.
+3. If the professor adjusts a student's final grade, the adjusted percentage is used from here on.
+4. `Course.getLetterGrade()` passes the final percentage to the course's `FinalGradeScale`, which returns the letter grade.
 
 ## Screen Flow
 
-Only `LoginFrame` exists so far. Screens with dashed borders are planned.
-
 ```mermaid
 flowchart LR
-    Main([Main]) -.->|"opens (not wired up yet)"| Login[LoginFrame]
-    Login -->|"invalid login: show error"| Login
-    Login -->|"valid login"| Dash[DashboardFrame]
-    Dash -->|"new course"| Create[CreateCourseFrame]
-    Create -->|"course created"| Dash
-    Dash -->|"open course"| CourseF[CourseFrame]
-    CourseF -->|"assignments and grade scale"| Assign[AssignmentFrame]
-    Assign -->|"back"| CourseF
-    CourseF -->|"back to dashboard"| Dash
-    Dash -->|"log out"| Login
-
-    classDef planned stroke-dasharray: 5 5
-    class Dash,Create,CourseF,Assign planned
+    Main([Main]) -->|"creates"| Login[LoginFrame]
+    Login -->|"opens after login"| Dash[DashboardFrame]
+    Dash -->|"opens"| Create[CreateCourseFrame]
+    Dash -->|"opens selected course"| CourseF[CourseFrame]
+    CourseF -->|"opens"| Assign[AssignmentFrame]
+    CourseF -.->|"backToDashboard()"| Dash
+    Dash -.->|"logout()"| Login
 ```
+
+1. **Start.** `Main` creates the `LoginFrame`.
+2. **Sign in.** The professor enters their email and password. If `authenticate()` accepts them, the `DashboardFrame` opens. Otherwise, the professor stays on the login screen.
+3. **Dashboard.** The professor sees their courses and can:
+   - create a course, which opens the `CreateCourseFrame`;
+   - open a course, which opens the `CourseFrame`;
+   - log out, which returns to the `LoginFrame`.
+4. **Create a course.** The professor enters the course details and imports a CSV file of students and grades, and the new course is created.
+   <!-- TODO(Ian): the diagram doesn't say where the professor goes after creating a course. Back to the dashboard? -->
+5. **Course screen.** Shows the course's details, students, assignments, and grades. From here the professor can manage students and grades, open the `AssignmentFrame`, or go back to the dashboard.
+6. **Assignments.** The professor views, edits, and deletes assignments, and edits the grade scale. Changes are saved through `FileLoader`.
+   <!-- TODO(Ian): the diagram has no way back from AssignmentFrame. Confirm it returns to the CourseFrame. -->
