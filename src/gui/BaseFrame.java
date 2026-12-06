@@ -68,6 +68,10 @@ public abstract class BaseFrame extends JFrame {
         // Set Resize to False - Since we do not support Auto Scaling properly at this
         // point
         setResizable(false);
+        setMinimumSize(new Dimension(500, 433));
+        pack();
+        setLocationRelativeTo(null);
+        setVisible(true);
 
         // Set Default Frame Layout
         setLayout(new BorderLayout());
@@ -104,7 +108,7 @@ public abstract class BaseFrame extends JFrame {
         // JLabel to store Header Title
         JLabel headerTitle = new JLabel(title, JLabel.CENTER);
         headerTitle.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 0));
-        headerTitle.setFont(new Font("Inter", Font.BOLD, 24));
+        headerTitle.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 24));
 
         headerTitle.setAlignmentX(CENTER_ALIGNMENT);
 
@@ -115,7 +119,7 @@ public abstract class BaseFrame extends JFrame {
         // If Subtitle Present then Use it as well
         if (subtitle != null && !subtitle.isBlank()) {
             JLabel subHeaderTitle = new JLabel(subtitle, JLabel.CENTER);
-            subHeaderTitle.setFont(new Font("Inter", Font.PLAIN, 18));
+            subHeaderTitle.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
             subHeaderTitle.setAlignmentX(CENTER_ALIGNMENT);
 
             titlePanel.add(subHeaderTitle);
@@ -138,7 +142,7 @@ public abstract class BaseFrame extends JFrame {
     // Create consistently styled text labels.
     JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
-        label.setFont(new Font("Inter", Font.PLAIN, 18));
+        label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
 
         return label;
     }
@@ -161,7 +165,7 @@ public abstract class BaseFrame extends JFrame {
     JLabel showMessages(String message) {
         JLabel feedbackMessage = new JLabel(message);
 
-        feedbackMessage.setFont(new Font("Inter", Font.PLAIN, 16));
+        feedbackMessage.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         return feedbackMessage;
     }
 
