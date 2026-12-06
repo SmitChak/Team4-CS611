@@ -12,8 +12,8 @@ The editable diagram is in [draw.io](https://app.diagrams.net/#G15ATICvKFFo5dZmI
 
 The Grading System is a desktop application for a single professor. Its classes fall into three groups:
 
-- **Screens** (`LoginFrame`, `DashboardFrame`, `CreateCourseFrame`, `CourseFrame`, `AssignmentFrame`): the windows the professor works in. `Main` starts the application by creating the login screen.
-- **Model classes** (`Instructor`, `Course`, `Student`, `Assignment`, `AssignmentType`, `Grade`, `FinalGradeScale`): the information the system manages, and the grade calculations.
+- **Screens** (`LoginFrame`, `DashboardFrame`, `CreateCourseFrame`, `CourseFrame`, `AssignmentFrame`) refer to the windows the professor works in. `Main` starts the application by creating the login screen.
+- **Model classes** (`Instructor`, `Course`, `Student`, `Assignment`, `AssignmentType`, `Grade`, `FinalGradeScale`) represent the information the system handles and the grade calculations.
 - **Data classes** (`FileLoader`, `DatabaseConnection`, `DatabaseInitializer`, `DatabaseManager`): reading CSV files and storing data in a SQLite database, so the professor's data is still there the next time the application opens.
 
 `Course` is at the center of the design. Each course holds its students, assignments, grades, and letter-grade scale. The course screens display and edit a course, and the data classes load and save its contents.
@@ -49,7 +49,7 @@ The form for adding a new course.
 
 - `getCourseDetails()`: collects the course information the professor enters, such as the course name, course number, and start and end dates.
 
-The screen uses `FileLoader` to import the course's students and grades from a CSV file, then creates the new `Course`.
+The screen uses `FileLoader` to import the course's students and grades from a CSV file, then creates the new `Course`. Afterwards, the professor returns to the `DashboardFrame`, where the new course appears in the list.
 
 #### CourseFrame
 
@@ -72,6 +72,8 @@ Where the professor manages a course's assignments and letter-grade scale.
 - `editAssignment()`: changes an assignment's details, such as its type and weight.
 - `deleteAssignment()`: removes an assignment.
 - `editGradeScale()`: changes the letter-grade cutoffs in the course's `FinalGradeScale`.
+
+When the professor is done, they return to the `CourseFrame`.
 
 ### Model Classes
 
@@ -109,9 +111,9 @@ A graded piece of work in a course.
 
 #### AssignmentType
 
-An enumeration of assignment categories. The design requirements list Homework, Midterm, Final, Project, and Misc.
+An enumeration of assignment categories. The current categories are Homework, Midterm, Final, Project, and Misc, from the design requirements. The list may change as the team settles on the final categories.
 
-<!-- TODO(Ian): the team diagram doesn't list the enum values; confirm the categories with the team. -->
+<!-- TODO(Ian): the enum in the code currently has INDEPENDENT_ASSIGNMENTS, MIDTERM, FINAL, UNASSIGNED. Confirm the final list with the team. -->
 
 #### Grade
 
@@ -173,10 +175,9 @@ Saves the application's data to the database.
 
 - `saveStudent()`, `saveAssignment()`, `saveGrade()`: store a student, an assignment, or a grade.
 - `executeUpdate()`: the shared helper that runs each database update.
+- `saveGradeScale()`, `loadGradeScale()`: save the letter-grade scale and load it back. If no scale has been saved yet, loading returns the standard scale.
 
-It also saves and loads the `FinalGradeScale`.
-
-<!-- TODO(Ian): the team diagram doesn't show the grade-scale save/load methods yet; ask the team to add them. -->
+<!-- TODO(Ian): these two methods aren't on the team diagram yet. Add them to the DatabaseManager box in draw.io and re-export the PNG. -->
 
 ## Relationships
 
@@ -204,7 +205,9 @@ flowchart LR
     Dash -->|"opens"| Create[CreateCourseFrame]
     Dash -->|"opens selected course"| CourseF[CourseFrame]
     CourseF -->|"opens"| Assign[AssignmentFrame]
+    Create -.->|"after creating"| Dash
     CourseF -.->|"backToDashboard()"| Dash
+    Assign -.->|"back"| CourseF
     Dash -.->|"logout()"| Login
 ```
 
@@ -214,8 +217,6 @@ flowchart LR
    - create a course, which opens the `CreateCourseFrame`;
    - open a course, which opens the `CourseFrame`;
    - log out, which returns to the `LoginFrame`.
-4. **Create a course.** The professor enters the course details and imports a CSV file of students and grades, and the new course is created.
-   <!-- TODO(Ian): the diagram doesn't say where the professor goes after creating a course. Back to the dashboard? -->
+4. **Create a course.** The professor enters the course details and imports a CSV file of students and grades, and the new course is created. The professor then returns to the dashboard, where the new course appears.
 5. **Course screen.** Shows the course's details, students, assignments, and grades. From here the professor can manage students and grades, open the `AssignmentFrame`, or go back to the dashboard.
-6. **Assignments.** The professor views, edits, and deletes assignments, and edits the grade scale. Changes are saved through `FileLoader`.
-   <!-- TODO(Ian): the diagram has no way back from AssignmentFrame. Confirm it returns to the CourseFrame. -->
+6. **Assignments.** The professor views, edits, and deletes assignments, and edits the grade scale. Changes are saved through `FileLoader`. When finished, the professor returns to the course screen.
