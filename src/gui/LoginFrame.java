@@ -10,10 +10,16 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
+import models.Instructor;
+
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 
-import model.Instructor;
+/**
+ * Creates the instructor login page, handles user input,
+ * validates login credentials and displays authentication messages.
+ * Extends BaseFrame to reuse common GUI components.
+ */
 
 public class LoginFrame extends BaseFrame {
 

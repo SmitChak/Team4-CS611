@@ -4,22 +4,27 @@ import java.awt.*;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import javax.swing.border.Border;
+
 import javax.swing.BorderFactory;
-import javax.swing.Box;
+
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 
+/**
+ * Abstract superclass for all GUI frames in the grading system.
+ * Provides common window settings, headers, buttons, labels,
+ * input fields and feedback messages to maintain a consistent GUI
+ * and reduce code duplication across pages.
+ */
+
 public abstract class BaseFrame extends JFrame {
 
     private JPanel headerPanel;
     private JPanel contentPanel;
 
-    static private Color backgroungColor;
-    static private Color primaryColor;
 
     private String title;
 
@@ -72,7 +77,10 @@ public abstract class BaseFrame extends JFrame {
     // Creates a common Header
     void createHeader(String title, String subtitle) {
         // Import the BU Icon
-        ImageIcon rawIcon = new ImageIcon("Team4-CS611/icons/BU_icon_cropped.png");
+
+        ImageIcon rawIcon = new ImageIcon(
+                BaseFrame.class.getResource("/icons/BU_icon_cropped.png"));
+
         Image scaledImg = rawIcon.getImage()
                 .getScaledInstance(140, -1, Image.SCALE_SMOOTH);
 
@@ -166,6 +174,7 @@ public abstract class BaseFrame extends JFrame {
 
         return msg;
     }
+
     JLabel setOKMessage(String message) {
         JLabel msg;
         msg = showMessages(message);

@@ -11,6 +11,12 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 
+
+/**
+ * Used to manually test the reusable GUI components
+ * and layout provided by the BaseFrame superclass.
+ */
+
 public class TestBaseFrame extends BaseFrame{
     public TestBaseFrame()
     {

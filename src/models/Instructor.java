@@ -1,4 +1,9 @@
-package model;
+package models;
+
+/**
+ * Represents an instructor and handles authentication
+ * by validating the provided username and password.
+ */
 
 public class Instructor {
 
