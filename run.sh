@@ -9,7 +9,7 @@ echo "================================"
 cd "$(dirname "$0")"
 
 # Create output folder if it doesn't exist
-mkdir -p out
+mkdir -p bin
 
 echo "Compiling Java files..."
 
@@ -17,7 +17,7 @@ echo "Compiling Java files..."
 find src -name "*.java" > sources.txt
 
 # Compile the project
-javac -cp "lib/sqlite-jdbc-3.54.1.0.jar" -d out @sources.txt
+javac -cp "lib/sqlite-jdbc-3.54.1.0.jar" -d bin @sources.txt
 
 if [ $? -ne 0 ]; then
     echo ""
@@ -30,6 +30,6 @@ echo ""
 echo "Starting application..."
 
 # Run the application
-java -cp "out:lib/sqlite-jdbc-3.54.1.0.jar" Main
+java -cp "bin:lib/sqlite-jdbc-3.54.1.0.jar" Main
 
 rm -f sources.txt
