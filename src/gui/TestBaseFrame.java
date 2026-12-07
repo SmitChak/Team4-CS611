@@ -22,7 +22,7 @@ public class TestBaseFrame extends BaseFrame{
     {
         super("Grading Assistant", 500, 433);
 
-        super.createHeader("Instructor Sign In","Test");
+        super.createHeader("Instructor Sign In","Test", true);
 
         JPanel testPanel = new JPanel();
         testPanel.setLayout(new BoxLayout(testPanel, BoxLayout.Y_AXIS));
