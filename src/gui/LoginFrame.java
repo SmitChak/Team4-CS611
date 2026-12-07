@@ -11,6 +11,7 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
 import models.Instructor;
+import gui.DashboardFrame;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -49,7 +50,7 @@ public class LoginFrame extends BaseFrame {
         loginPanel = new JPanel();
         loginPanel.setLayout(new BoxLayout(loginPanel, BoxLayout.Y_AXIS));
 
-        super.createHeader("Instructor Sign In", "");
+        super.createHeader("Instructor Sign In", "", true);
 
         // Create Username & Password Labels
         JLabel username = super.createLabel("Username");
@@ -94,7 +95,7 @@ public class LoginFrame extends BaseFrame {
 
         super.add(loginPanel, BorderLayout.CENTER);
 
-        super.setVisible(true);
+        displayFrame();
 
         initializeListeners();
     }
@@ -139,6 +140,7 @@ public class LoginFrame extends BaseFrame {
 
     // Opens the dashboard after successful authentication
     void showDashboard() {
-
+        dispose();
+        DashboardFrame dashboardFrame = new DashboardFrame();
     }
 }
