@@ -24,7 +24,7 @@ public abstract class BaseFrame extends JFrame {
 
     private JPanel headerPanel;
     private JPanel contentPanel;
-
+    private JButton logOut;
 
     private String title;
 
@@ -68,18 +68,21 @@ public abstract class BaseFrame extends JFrame {
         // Set Resize to False - Since we do not support Auto Scaling properly at this
         // point
         setResizable(false);
-        setMinimumSize(new Dimension(500, 433));
-        pack();
-        setLocationRelativeTo(null);
-        setVisible(true);
+        setMinimumSize(new Dimension(width, height));
 
         // Set Default Frame Layout
         setLayout(new BorderLayout());
 
     }
 
+    void displayFrame() {
+        pack();
+        setLocationRelativeTo(null);
+        setVisible(true);
+    }
+
     // Creates a common Header
-    void createHeader(String title, String subtitle) {
+    void createHeader(String title, String subtitle, boolean isLoginPage) {
         // Import the BU Icon
 
         ImageIcon rawIcon = new ImageIcon(
@@ -100,6 +103,19 @@ public abstract class BaseFrame extends JFrame {
         // Add the Jlable to our JPanel
         headerPanel.add(logoLabel, BorderLayout.WEST);
 
+        // If it is a Login Page then dont add the Logout Button else add it
+        if (!isLoginPage) {
+            JPanel logOutPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+            logOutPanel.setOpaque(false);
+            logOut = createButton("Log Out");
+            logOut.setPreferredSize(new Dimension(120, 35));
+            logOutPanel.add(logOut);
+            headerPanel.add(logOutPanel, BorderLayout.EAST);
+            logOut.addActionListener(e -> {
+                dispose();
+                new LoginFrame();
+            });
+        }
         // Create a new JPanel for the Title & Subtitle since they will use a seperate
         // LayoutManager (BoxLayout)
         JPanel titlePanel = new JPanel();
@@ -119,7 +135,7 @@ public abstract class BaseFrame extends JFrame {
         // If Subtitle Present then Use it as well
         if (subtitle != null && !subtitle.isBlank()) {
             JLabel subHeaderTitle = new JLabel(subtitle, JLabel.CENTER);
-            subHeaderTitle.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
+            subHeaderTitle.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 18));
             subHeaderTitle.setAlignmentX(CENTER_ALIGNMENT);
 
             titlePanel.add(subHeaderTitle);
@@ -147,9 +163,24 @@ public abstract class BaseFrame extends JFrame {
         return label;
     }
 
+    // Create consistently styled text labels & provide custom fonts.
+    JLabel createLabel(String text, Font font) {
+        JLabel label = new JLabel(text);
+        label.setFont(font);
+
+        return label;
+    }
+
     // Create a reusable styled text input field.
     JTextField createdTextField() {
         JTextField textField = new JTextField();
+        return textField;
+    }
+
+    //Custom Input Text Method with Background Color
+    JTextField createdTextField(Color color) {
+        JTextField textField = new JTextField();
+        textField.setBackground(color);
         return textField;
     }
 
