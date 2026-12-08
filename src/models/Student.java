@@ -4,17 +4,31 @@ package models;
  * Represents a student in a course.
  */
 public class Student {
+    private int studentId;
     private String firstName;
     private String lastName;
     private String uNumber;
     private String email;
-    private String note = "";
 
+    // Create a new student.
     public Student(String firstName, String lastname, String uNumber, String email) {
         this.firstName = firstName;
         this.lastName = lastname;
         this.uNumber = uNumber;
         this.email = email;
+    }
+
+    // Loading a student.
+    public Student(int studentId, String firstName, String lastname, String uNumber, String email) {
+        this.studentId = studentId;
+        this.firstName = firstName;
+        this.lastName = lastname;
+        this.uNumber = uNumber;
+        this.email = email;
+    }
+
+    public int getStudentId() {
+        return studentId;
     }
 
     public String getFirstName() {
@@ -33,7 +47,7 @@ public class Student {
         return email;
     }
 
-    public String getNote() {
-        return note;
+    public void setStudentId(int studentId) {
+        this.studentId = studentId;
     }
 }

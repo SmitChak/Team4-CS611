@@ -1,6 +1,9 @@
 import java.io.File;
+import java.time.LocalDate;
 
 import db.DatabaseInitializer;
+import db.DatabaseManager;
+import models.Course;
 import utilities.*;
 
 /**
@@ -21,7 +24,10 @@ public class Main {
 
         System.out.println("Complete.");
 
-
-        FileLoader.readCSV("data/sample_grades.csv");
+        // TESTING ONLY: TODO: DELETE Course should be created through frontend!!!
+        Course course = new Course("OO", "611", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 12, 17));
+        int id = DatabaseManager.saveCourse(course);
+        course.setCourseId(id);
+        FileLoader.readCSV("data/sample_grades.csv", course);
     }    
 }
