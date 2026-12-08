@@ -198,6 +198,8 @@ public class CreateCoursesFrame extends BaseFrame {
     void initializeListeners() {
         createCourseBtn.addActionListener(e ->{
             System.out.println("New Course " + courseName.getText() + " - " + courseCode.getText() + " is created and saved");
+            createCourse();
+            dispose();
         });
     }
 
