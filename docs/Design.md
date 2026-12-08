@@ -175,7 +175,7 @@ Saves the application's data to the database.
 
 - `saveStudent()`, `saveAssignment()`, `saveGrade()`: store a student, an assignment, or a grade.
 - `executeUpdate()`: the shared helper that runs each database update.
-- `saveGradeScale()`, `loadGradeScale()`: save the letter-grade scale and load it back. If no scale has been saved yet, loading returns the standard scale.
+- `saveGradeScale()`, `getGradeScale()`: save a course's letter-grade scale and load it back. If no scale has been saved for the course yet, `getGradeScale()` returns the standard scale.
 
 <!-- TODO(Ian): these two methods aren't on the team diagram yet. Add them to the DatabaseManager box in draw.io and re-export the PNG. -->
 
