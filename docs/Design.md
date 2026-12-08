@@ -1,6 +1,6 @@
 # Grading System Design
 
-This document describes the design of the Grading System following the team's UML class diagram. It explains what each class is for, how the classes relate to each other, and how the professor moves between screens. You can find these features in [DesignRequirements.md](../DesignRequirements.md).
+This document describes the design of the Grading System following the team's UML class diagram. It explains what each class is for, how the classes relate to each other, and how the professor moves between screens. You can find these features in [DesignRequirements.md](DesignRequirements.md).
 
 ## UML Class Diagram
 
