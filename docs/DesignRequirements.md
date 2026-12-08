@@ -19,7 +19,7 @@ Note: * are potential implementations.
 - [ ] No student or anyone else but Professor can login.
 
 #### B. Course and Semester Management
-- [ ] The system will allow the professor to create and manage multiple coureses.
+- [ ] The system will allow the professor to create and manage multiple courses.
 - [ ] The system will allow the professor to organize courses by current and past semesters.
 - [ ] The system will support multiple courses per semester (approximately 2 to 3 classes).
 - [ ] The system will allow the professor to view current and previous courses information.
