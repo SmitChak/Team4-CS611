@@ -12,10 +12,39 @@ import db.*;
  */
 public class FileLoader {
 
+    /**
+     * Grab students currently enrolled in course, prior to new spreadsheet upload.
+     * @param course            The course object.
+     * @return                  Map<String, Student> of all student objects in course.
+     */
+    private static Map<String, Student> getStudentsInCourse(Course course, Set<String> enrolledStudents) {
+        List<Student> studentList = DatabaseManager.getAllStudents(course);
+        Map<String, Student> students = new HashMap<>();
+        for (Student student : studentList) {
+            students.put(student.getuNumber(), student);
+            enrolledStudents.add(student.getuNumber());
+        }
+        return students;
+    }
+
+    /**
+     * Grab all assignments currently enrolled in course, prior to new spreadsheet upload.
+     * @param course              The course object.
+     * @return                    Map<String, Assignment> of all assignment objects in course.
+     */
+    private static Map<String, Assignment> getAssignmentsInCourse(Course course) {
+        List<Assignment> assignmentList = DatabaseManager.getAllAssignments(course);
+        Map<String, Assignment> assignments = new HashMap<>();
+        for (Assignment assignment : assignmentList) {
+            assignments.put(assignment.getAssignmentName(), assignment);
+        }
+        return assignments;
+    }
+
     public static void readCSV(String file, Course course) {
-        Map<String, Student> students = new LinkedHashMap<>();
-        Map<String, Assignment> assignments = new LinkedHashMap<>();
         Set<String> enrolledStudents = new HashSet<>();
+        Map<String, Student> students = getStudentsInCourse(course, enrolledStudents);
+        Map<String, Assignment> assignments = getAssignmentsInCourse(course);
 
         if (course == null || course.getCourseId() <= 0) {
             System.out.println("Import failed: Invalid course.");
