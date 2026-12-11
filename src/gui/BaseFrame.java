@@ -219,4 +219,5 @@ public abstract class BaseFrame extends JFrame {
 
         return msg;
     }
+
 }

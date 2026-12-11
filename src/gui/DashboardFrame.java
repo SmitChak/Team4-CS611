@@ -16,6 +16,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.ToolTipManager;
 
 import db.DatabaseManager;
 import models.Course;
@@ -25,26 +26,38 @@ public class DashboardFrame extends BaseFrame {
 
     JPanel dashBoardPanel;
     JPanel actionPanel;
-
+    JPanel currentCoursePanel;
+    JPanel previousCoursePanel;
     JButton actionButton;
 
     // Initialise the Dashboard using BaseFrame
     DashboardFrame() {
+
         super("Grading Assistant", 1240, 1030);
+        ToolTipManager.sharedInstance().setDismissDelay(Integer.MAX_VALUE);
+        ToolTipManager.sharedInstance().setInitialDelay(200);
+        // Create the Basic Header for this Window
+        createHeader("Classes", "Select Classes to configure assignment weights or enter student grades", false);
+
         initializeDashboard();
+
+        displayFrame();
     }
 
     // Revalidates and Repaints the Dashboard Panel after any Updates
     public void revalidateDashboard() {
+
+        // currentCoursePanel.removeAll();
+        // previousCoursePanel.removeAll();
+        dashBoardPanel.removeAll();
+        initializeDashboard();
+
         dashBoardPanel.revalidate();
         dashBoardPanel.repaint();
     }
 
     // Create and arrange dashboard components.
     void initializeDashboard() {
-
-        // Create the Basic Header for this Window
-        createHeader("Classes", "Select Classes to configure assignment weights or enter student grades", false);
 
         // Create our DashBoard Panel that will be our Parent Panel for all components
         // in this window
@@ -66,7 +79,7 @@ public class DashboardFrame extends BaseFrame {
                 actionPanel.getPreferredSize().height));
 
         // Create the JPanel for the Cards of Courses to be shown
-        JPanel currentCoursePanel = new JPanel();
+        currentCoursePanel = new JPanel();
         currentCoursePanel.setLayout(new GridLayout(0, 2, 20, 20));
 
         // Here we will be fetching the Data From the db and looping throught the
@@ -85,7 +98,7 @@ public class DashboardFrame extends BaseFrame {
                             0, 0, "0", course));
         }
 
-        JPanel previousCoursePanel = new JPanel();
+        previousCoursePanel = new JPanel();
         previousCoursePanel.setLayout(new GridLayout(0, 2, 20, 20));
 
         // previousCoursePanel.add(createCourseCard("CS 501",
@@ -94,7 +107,8 @@ public class DashboardFrame extends BaseFrame {
         List<Course> pastCourseList = DatabaseManager.getPastCourses();
         for (Course course : pastCourseList) {
             previousCoursePanel.add(
-                    createCourseCard(course.getName(), course.getStartDate().toString(), course.getEndDate().toString()));
+                    createCourseCard(course.getName(), course.getStartDate().toString(),
+                            course.getEndDate().toString()));
         }
 
         JPanel currentSemesterPanel = createCourseSection(
@@ -109,8 +123,6 @@ public class DashboardFrame extends BaseFrame {
         dashBoardPanel.add(Box.createVerticalStrut(30));
         dashBoardPanel.add(previousClassesPanel);
         add(dashBoardPanel, BorderLayout.CENTER);
-
-        displayFrame();
     }
 
     // Create Semester Panels
@@ -147,12 +159,26 @@ public class DashboardFrame extends BaseFrame {
 
         JLabel courseLabel = createLabel(courseName);
 
-        //courseLabel will be clickable so that user can either modify the course or check the Notes within it by hovering over the Name
+        // Set the tooltip to fetch Notes
+        String notes = course.getNotes();
+        if (notes != null && !notes.trim().isEmpty()) {
+            // Wrapping in <html> allows multi-line notes and automatic word-wrapping
+            courseLabel.setToolTipText("<html><p style='width: 250px;'>" + notes + "</p></html>");
+        }
+
+        // courseLabel will be clickable so that user can either modify the course or
+        // check the Notes within it by hovering over the Name
         courseLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        courseLabel.addMouseListener(new MouseAdapter(){
-            @Override 
-            public void mouseClicked(MouseEvent e)
-            {
+        courseLabel.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                courseLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            }
+            
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
                 System.out.println("Course " + courseName + " Has been clicked");
                 openCourse(course);
             }
@@ -201,7 +227,8 @@ public class DashboardFrame extends BaseFrame {
 
     // Create and return a panel displaying a course's information with Less
     // Information for Previous Semester
-    //TODO : Need to Check if we want this to be clickable for now as what we did for current semester
+    // TODO : Need to Check if we want this to be clickable for now as what we did
+    // for current semester
     JPanel createCourseCard(String courseName, String startDate, String endDate) {
         JPanel cardPanel = new JPanel();
         cardPanel.setLayout(new BoxLayout(cardPanel, BoxLayout.Y_AXIS));
@@ -257,13 +284,12 @@ public class DashboardFrame extends BaseFrame {
     // Open the CreateCourseFrame.
     void createCourse() {
         // Create a seperate Frame Class
-        dispose();
-        new CreateCoursesFrame(false, null);
+        new CreateCoursesFrame(false, null, this);
     }
 
     // Open the selected course's page.
     void openCourse(Course course) {
-        new CreateCoursesFrame(true, course);
+        new CreateCoursesFrame(true, course, this);
     }
 
     // Opens the Gradebook for specific courses

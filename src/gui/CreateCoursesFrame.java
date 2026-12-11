@@ -20,6 +20,8 @@ import java.time.format.ResolverStyle;
 
 public class CreateCoursesFrame extends BaseFrame {
 
+    private DashboardFrame dashboardFrame;
+
     JTextField courseName;
     JTextField courseCode;
 
@@ -39,9 +41,10 @@ public class CreateCoursesFrame extends BaseFrame {
     private boolean isUpdate;
     private Course course;
 
-    CreateCoursesFrame(boolean isUpdate, Course course) {
+    CreateCoursesFrame(boolean isUpdate, Course course, DashboardFrame dashboardFrame) {
         super("Grading Assistant", 750, 700);
 
+        this.dashboardFrame = dashboardFrame;
         this.isUpdate = isUpdate;
 
         // In case of Update scenario we will pass the Course Object
@@ -81,7 +84,7 @@ public class CreateCoursesFrame extends BaseFrame {
         // If this is an Update Operation then we shall Fill the Text Field with the
         // Course Name
         courseName.setText(
-                course != null && course.getName() != null
+                course != null 
                         ? course.getName()
                         : "");
 
@@ -89,9 +92,8 @@ public class CreateCoursesFrame extends BaseFrame {
 
         // If this is an Update Operation then we shall Fill the Text Field with the
         // Course Code
-        System.out.println("Course Code =  " + course.getCourseNum());
         courseCode.setText(
-                course != null && course.getCourseNum() != null
+                course != null 
                         ? course.getCourseNum()
                         : "");
 
@@ -129,14 +131,14 @@ public class CreateCoursesFrame extends BaseFrame {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
         courseStartDate.setText(
-                course != null && course.getStartDate() != null
+                course != null 
                         ? course.getStartDate().format(formatter)
                         : "");
 
         courseEndDate = new JFormattedTextField(dateFormat);
 
         courseEndDate.setText(
-                course != null && course.getEndDate() != null
+                course != null 
                         ? course.getEndDate().format(formatter)
                         : "");
 
@@ -170,7 +172,7 @@ public class CreateCoursesFrame extends BaseFrame {
         // If this is an Update Operation then we shall Fill the Text Field with the
         // Course Notes
         courseNote.setText(
-                course != null && course.getNotes() != null
+                course != null 
                         ? course.getNotes()
                         : "");
 
@@ -201,8 +203,6 @@ public class CreateCoursesFrame extends BaseFrame {
                 System.out.println(
                         "New Course " + courseName.getText() + " - " + courseCode.getText() + " is created and saved");
                 createCourse();
-                dispose();
-                new DashboardFrame();
             });
         } else {
             updateCourseBtn = createButton("Update Course");
@@ -212,10 +212,17 @@ public class CreateCoursesFrame extends BaseFrame {
                 System.out.println(
                         "Course " + courseName.getText() + " - " + courseCode.getText() + " is updated and saved");
                 updateCourse();
-                dispose();
-                new DashboardFrame();
             });
         }
+
+        cancelCourseBtn = createButton("Cancel");
+        cancelCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
+        classDetailsPanel.add(cancelCourseBtn);
+        //If Cancel Button is pressed just close the current Frame.
+        cancelCourseBtn.addActionListener(e -> {
+            dispose();
+        });
+
 
         inputPanel.setOpaque(false);
         classInfoPanel.setOpaque(false);
@@ -298,16 +305,24 @@ public class CreateCoursesFrame extends BaseFrame {
 
         Course course = new Course(courseName.getText(), courseCode.getText(), startDate, endDate);
         DatabaseManager.saveCourse(course);
+        dashboardFrame.revalidateDashboard();
+        dispose();
     }
 
     void updateCourse() {
+        course.setCourseName(courseName.getText());
+        course.setNotes(courseNote.getText());
+
         int result = DatabaseManager.updateCourse(course);
 
         if (result > 0) {
             System.out.println("Update in db success");
+            dashboardFrame.revalidateDashboard();
+            dispose();
         } else {
             System.out.println("Update failed for course : " + course.getName());
         }
+
     }
 
     void cancelCourseCreation() {

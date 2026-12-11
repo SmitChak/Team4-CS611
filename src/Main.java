@@ -15,16 +15,18 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("Attempting database initialization...");
 
-        File databaseFile = new File("data/grading.db");
+        //File databaseFile = new File("data/grading.db");
 
-        if (!databaseFile.exists()) {
-            System.out.println("Database not found. Initializing...");
-            DatabaseInitializer.initialize();
-        } else {
-            System.out.println("Database already exists. Skipping initialization.");
-        }
+        // if (!databaseFile.exists()) {
+        //     System.out.println("Database not found. Initializing...");
+        //     DatabaseInitializer.initialize();
+        // } else {
+        //     System.out.println("Database already exists. Skipping initialization.");
+        // }
 
-        System.out.println("Complete.");
+        // System.out.println("Complete.");
+
+        DatabaseInitializer.initialize();
 
         new LoginFrame();
 
