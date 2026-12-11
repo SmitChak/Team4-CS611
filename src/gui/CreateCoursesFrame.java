@@ -1,39 +1,58 @@
 package gui;
 
-import javax.swing.JPanel;
-import javax.swing.JLabel;
-import javax.swing.JTextField;
+import db.DatabaseManager;
+import models.Course;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
-
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+
+//Java Spinner Imports for Date Type
+import javax.swing.*;
+import java.util.Date;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 
 public class CreateCoursesFrame extends BaseFrame {
 
     JTextField courseName;
     JTextField courseCode;
 
-    JButton createCourseBtn;
-    JButton cancelCourseBtn;
+    private JButton createCourseBtn;
+    private JButton cancelCourseBtn;
+    private JButton updateCourseBtn;
 
     JTextField courseNote;
 
     // Below 2 to be changed to Date type later
-    JTextField courseStartDate;
-    JTextField courseEndDate;
+    JFormattedTextField courseStartDate;
+    JFormattedTextField courseEndDate;
 
-    CreateCoursesFrame() {
+    LocalDate startDate;
+    LocalDate endDate;
+
+    private boolean isUpdate;
+    private Course course;
+
+    CreateCoursesFrame(boolean isUpdate, Course course) {
         super("Grading Assistant", 750, 700);
-        createHeader("Add New Course", "", false);
 
+        this.isUpdate = isUpdate;
+
+        // In case of Update scenario we will pass the Course Object
+        if (course != null) {
+            this.course = course;
+        }
+
+        if (!isUpdate)
+            createHeader("Add New Course", "", true);
+        else
+            createHeader("Course Details", "You can modify the course details", true);
         initializeCreateCourseForm();
     }
 
@@ -47,7 +66,6 @@ public class CreateCoursesFrame extends BaseFrame {
         JLabel detailSubHeaderLabel = createLabel("Define the course code, title and academic term dates",
                 new Font(Font.SANS_SERIF, Font.PLAIN, 14));
 
-        
         classDetailsPanel.add(Box.createVerticalStrut(20));
         classDetailsPanel.add(detailHeaderLabel);
         classDetailsPanel.add(detailSubHeaderLabel);
@@ -59,7 +77,23 @@ public class CreateCoursesFrame extends BaseFrame {
 
         // Create the Text Field for Course Name and Code
         courseName = createdTextField(Color.decode("#D9D9D9"));
+
+        // If this is an Update Operation then we shall Fill the Text Field with the
+        // Course Name
+        courseName.setText(
+                course != null && course.getName() != null
+                        ? course.getName()
+                        : "");
+
         courseCode = createdTextField(Color.decode("#D9D9D9"));
+
+        // If this is an Update Operation then we shall Fill the Text Field with the
+        // Course Code
+        System.out.println("Course Code =  " + course.getCourseNum());
+        courseCode.setText(
+                course != null && course.getCourseNum() != null
+                        ? course.getCourseNum()
+                        : "");
 
         courseName.setPreferredSize(new Dimension(165, 35));
         courseName.setMaximumSize(new Dimension(165, 35));
@@ -84,9 +118,30 @@ public class CreateCoursesFrame extends BaseFrame {
         JLabel courseStartDateLabel = createLabel("Start Date", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
         JLabel courseEndDateLabel = createLabel("End Date", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
 
-        courseStartDate = createdTextField(Color.decode("#D9D9D9"));
-        courseEndDate = createdTextField(Color.decode("#D9D9D9"));
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+        dateFormat.setLenient(false);
 
+        courseStartDate = new JFormattedTextField(dateFormat);
+
+        // If this is an Update Operation then we shall Fill the Text Field with the
+        // Course Start Date
+        // We will need a LocalDate Formatter first so that we can read from db
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        courseStartDate.setText(
+                course != null && course.getStartDate() != null
+                        ? course.getStartDate().format(formatter)
+                        : "");
+
+        courseEndDate = new JFormattedTextField(dateFormat);
+
+        courseEndDate.setText(
+                course != null && course.getEndDate() != null
+                        ? course.getEndDate().format(formatter)
+                        : "");
+
+        courseStartDate.setBackground(Color.decode("#D9D9D9"));
+        courseEndDate.setBackground(Color.decode("#D9D9D9"));
         courseStartDate.setPreferredSize(new Dimension(165, 35));
         courseStartDate.setMaximumSize(new Dimension(165, 35));
         courseEndDate.setPreferredSize(new Dimension(165, 35));
@@ -112,6 +167,13 @@ public class CreateCoursesFrame extends BaseFrame {
         JLabel notesLabel = createLabel("Course Notes", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
         courseNote = createdTextField(Color.decode("#D9D9D9"));
 
+        // If this is an Update Operation then we shall Fill the Text Field with the
+        // Course Notes
+        courseNote.setText(
+                course != null && course.getNotes() != null
+                        ? course.getNotes()
+                        : "");
+
         courseNote.setPreferredSize(new Dimension(460, 70));
         courseNote.setMaximumSize(new Dimension(460, 70));
 
@@ -129,11 +191,32 @@ public class CreateCoursesFrame extends BaseFrame {
         classDetailsPanel.add(inputPanel);
         classDetailsPanel.add(wrapper);
 
-        createCourseBtn = createButton("Create Course");
-        initializeListeners();
+        // If isUpdate is false then we will create Class, else we will create the
+        // Update Button
+        if (isUpdate == false) {
+            createCourseBtn = createButton("Create Course");
+            createCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
+            classDetailsPanel.add(createCourseBtn);
+            createCourseBtn.addActionListener(e -> {
+                System.out.println(
+                        "New Course " + courseName.getText() + " - " + courseCode.getText() + " is created and saved");
+                createCourse();
+                dispose();
+                new DashboardFrame();
+            });
+        } else {
+            updateCourseBtn = createButton("Update Course");
+            updateCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
+            classDetailsPanel.add(updateCourseBtn);
+            updateCourseBtn.addActionListener(e -> {
+                System.out.println(
+                        "Course " + courseName.getText() + " - " + courseCode.getText() + " is updated and saved");
+                updateCourse();
+                dispose();
+                new DashboardFrame();
+            });
+        }
 
-        createCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
-        classDetailsPanel.add(createCourseBtn);
         inputPanel.setOpaque(false);
         classInfoPanel.setOpaque(false);
         dateInfoPanel.setOpaque(false);
@@ -196,11 +279,6 @@ public class CreateCoursesFrame extends BaseFrame {
     // }
 
     void initializeListeners() {
-        createCourseBtn.addActionListener(e ->{
-            System.out.println("New Course " + courseName.getText() + " - " + courseCode.getText() + " is created and saved");
-            createCourse();
-            dispose();
-        });
     }
 
     void validateInput() {
@@ -209,13 +287,31 @@ public class CreateCoursesFrame extends BaseFrame {
 
     void createCourse() {
 
+        // Format the Dates into Local Date Format to be used by the Course Class for
+        // initialisation
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                .withResolverStyle(ResolverStyle.STRICT);
+
+        startDate = LocalDate.parse(courseStartDate.getText(), formatter);
+
+        endDate = LocalDate.parse(courseEndDate.getText(), formatter);
+
+        Course course = new Course(courseName.getText(), courseCode.getText(), startDate, endDate);
+        DatabaseManager.saveCourse(course);
+    }
+
+    void updateCourse() {
+        int result = DatabaseManager.updateCourse(course);
+
+        if (result > 0) {
+            System.out.println("Update in db success");
+        } else {
+            System.out.println("Update failed for course : " + course.getName());
+        }
     }
 
     void cancelCourseCreation() {
 
     }
 
-    public static void main(String[] args) {
-        new CreateCoursesFrame();
-    }
 }

@@ -2,9 +2,13 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -13,8 +17,9 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
+import db.DatabaseManager;
+import models.Course;
 import java.awt.Dimension;
-import java.awt.color.*;
 
 public class DashboardFrame extends BaseFrame {
 
@@ -27,6 +32,12 @@ public class DashboardFrame extends BaseFrame {
     DashboardFrame() {
         super("Grading Assistant", 1240, 1030);
         initializeDashboard();
+    }
+
+    // Revalidates and Repaints the Dashboard Panel after any Updates
+    public void revalidateDashboard() {
+        dashBoardPanel.revalidate();
+        dashBoardPanel.repaint();
     }
 
     // Create and arrange dashboard components.
@@ -60,16 +71,31 @@ public class DashboardFrame extends BaseFrame {
 
         // Here we will be fetching the Data From the db and looping throught the
         // existing courses/classes and showing them in this page
-        currentCoursePanel.add(createCourseCard("CS 611", "Sept 02 2026", "Dec 18 2026", 20,
-                4, "80%")); ///TESTS
-        currentCoursePanel.add(createCourseCard("CS 580", "Sept 02 2026", "Dec 18 2026", 30,
-                6, "90%")); // TESTS
+        // currentCoursePanel.add(createCourseCard("CS 611", "Sept 02 2026", "Dec 18
+        // 2026", 20,
+        // 4, "80%")); ///TESTS
+        // currentCoursePanel.add(createCourseCard("CS 580", "Sept 02 2026", "Dec 18
+        // 2026", 30,
+        // 6, "90%")); // TESTS
+
+        List<Course> currentCourseList = DatabaseManager.getCurrentCourses();
+        for (Course course : currentCourseList) {
+            currentCoursePanel.add(
+                    createCourseCard(course.getName(), course.getStartDate().toString(), course.getEndDate().toString(),
+                            0, 0, "0", course));
+        }
 
         JPanel previousCoursePanel = new JPanel();
         previousCoursePanel.setLayout(new GridLayout(0, 2, 20, 20));
 
-        previousCoursePanel.add(createCourseCard("CS 501",
-                "Jan 15 2026", "May 10 2026"));
+        // previousCoursePanel.add(createCourseCard("CS 501",
+        // "Jan 15 2026", "May 10 2026"));
+
+        List<Course> pastCourseList = DatabaseManager.getPastCourses();
+        for (Course course : pastCourseList) {
+            previousCoursePanel.add(
+                    createCourseCard(course.getName(), course.getStartDate().toString(), course.getEndDate().toString()));
+        }
 
         JPanel currentSemesterPanel = createCourseSection(
                 "Current Semester", currentCoursePanel);
@@ -111,7 +137,7 @@ public class DashboardFrame extends BaseFrame {
 
     // Create and return a panel displaying a course's information.
     JPanel createCourseCard(String courseName, String startDate, String endDate, int studentNum, int assignmentNum,
-            String classAvg) {
+            String classAvg, Course course) {
         JPanel cardPanel = new JPanel();
         cardPanel.setLayout(new BoxLayout(cardPanel, BoxLayout.Y_AXIS));
         cardPanel.setBackground(Color.WHITE);
@@ -120,8 +146,20 @@ public class DashboardFrame extends BaseFrame {
                 BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JLabel courseLabel = createLabel(courseName);
-        JLabel dateLabel = createLabel(startDate + "-" + endDate, new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        
+
+        //courseLabel will be clickable so that user can either modify the course or check the Notes within it by hovering over the Name
+        courseLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        courseLabel.addMouseListener(new MouseAdapter(){
+            @Override 
+            public void mouseClicked(MouseEvent e)
+            {
+                System.out.println("Course " + courseName + " Has been clicked");
+                openCourse(course);
+            }
+        });
+
+        JLabel dateLabel = createLabel(startDate + " to " + endDate, new Font(Font.SANS_SERIF, Font.PLAIN, 15));
+
         JLabel studentCountLabel = createLabel("Students: " + studentNum, new Font(Font.SANS_SERIF, Font.PLAIN, 15));
         JLabel assignmentNumLabel = createLabel("Assignments: " + assignmentNum,
                 new Font(Font.SANS_SERIF, Font.PLAIN, 15));
@@ -143,7 +181,7 @@ public class DashboardFrame extends BaseFrame {
         courseActionPanel.setLayout(new BorderLayout());
         JButton gradebookButton = createButton("Gradebook");
         gradebookButton.addActionListener(e -> {
-            openGradebook(courseName);
+            openGradebook(course);
         });
 
         JButton assignmeButton = createButton("Assignments");
@@ -161,7 +199,9 @@ public class DashboardFrame extends BaseFrame {
         return cardPanel;
     }
 
-        // Create and return a panel displaying a course's information with Less Information for Previous Semester
+    // Create and return a panel displaying a course's information with Less
+    // Information for Previous Semester
+    //TODO : Need to Check if we want this to be clickable for now as what we did for current semester
     JPanel createCourseCard(String courseName, String startDate, String endDate) {
         JPanel cardPanel = new JPanel();
         cardPanel.setLayout(new BoxLayout(cardPanel, BoxLayout.Y_AXIS));
@@ -171,15 +211,14 @@ public class DashboardFrame extends BaseFrame {
                 BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         JLabel courseLabel = createLabel(courseName);
-        JLabel dateLabel = createLabel(startDate + "-" + endDate, new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        
+        JLabel dateLabel = createLabel(startDate + " to " + endDate, new Font(Font.SANS_SERIF, Font.PLAIN, 15));
 
         cardPanel.setPreferredSize(new Dimension(540, 250));
         cardPanel.add(courseLabel);
         cardPanel.add(Box.createVerticalStrut(20));
         cardPanel.add(dateLabel);
 
-        JPanel courseActionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0 , 0));
+        JPanel courseActionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
 
         courseActionPanel.setAlignmentX(LEFT_ALIGNMENT);
 
@@ -188,14 +227,14 @@ public class DashboardFrame extends BaseFrame {
             openAssignments(courseName);
         });
 
-        assignmeButton.setPreferredSize(new Dimension(125,35));
+        assignmeButton.setPreferredSize(new Dimension(125, 35));
         courseActionPanel.add(assignmeButton);
         courseActionPanel.setOpaque(false);
-        courseActionPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE,courseActionPanel.getPreferredSize().height));
+        courseActionPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, courseActionPanel.getPreferredSize().height));
 
         cardPanel.add(Box.createVerticalStrut(10));
         cardPanel.add(courseActionPanel);
-        //Since prev semester card contain less information we can keep it smaller
+        // Since prev semester card contain less information we can keep it smaller
         cardPanel.setPreferredSize(new Dimension(540, 150));
 
         return cardPanel;
@@ -218,31 +257,23 @@ public class DashboardFrame extends BaseFrame {
     // Open the CreateCourseFrame.
     void createCourse() {
         // Create a seperate Frame Class
-        new CreateCoursesFrame();
+        dispose();
+        new CreateCoursesFrame(false, null);
     }
 
     // Open the selected course's page.
-    void openCourse() {
-
+    void openCourse(Course course) {
+        new CreateCoursesFrame(true, course);
     }
 
     // Opens the Gradebook for specific courses
-    void openGradebook(String courseName) {
-        System.out.println("Opening Gradebook for " + courseName);
+    void openGradebook(Course course) {
+        System.out.println("Opening Gradebook for " + course.getName());
     }
 
     // Opens the Assignment for specific courses
     void openAssignments(String courseName) {
         System.out.println("Opening Assignments for " + courseName);
-    }
-
-    // Close the dashboard and return to LoginFrame.
-    void logout() {
-
-    }
-
-    public static void main(String[] args) {
-        new DashboardFrame();
     }
 
 }

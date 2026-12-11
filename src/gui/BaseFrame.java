@@ -133,7 +133,7 @@ public abstract class BaseFrame extends JFrame {
         titlePanel.setOpaque(false);
 
         // If Subtitle Present then Use it as well
-        if (subtitle != null && !subtitle.isBlank()) {
+        if (subtitle != null && !subtitle.trim().isEmpty()) {
             JLabel subHeaderTitle = new JLabel(subtitle, JLabel.CENTER);
             subHeaderTitle.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 18));
             subHeaderTitle.setAlignmentX(CENTER_ALIGNMENT);

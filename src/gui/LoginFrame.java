@@ -37,7 +37,7 @@ public class LoginFrame extends BaseFrame {
     static int loginCounter = 0;
 
     // Constructor that calls the superclass constructor
-    LoginFrame() {
+    public LoginFrame() {
         super("Grading Assistant", 500, 433);
         instructor = new Instructor();
         initializeLoginForm();
@@ -117,7 +117,7 @@ public class LoginFrame extends BaseFrame {
         msg.setVisible(false);
         okmsg.setVisible(false);
 
-        if (username.isBlank() || password.isEmpty()) {
+        if (username.trim().isEmpty() || password.isEmpty()) {
             msg.setText("Username & Password are mandatory fields!");
             loginPanel.add(msg);
             msg.setVisible(true);
