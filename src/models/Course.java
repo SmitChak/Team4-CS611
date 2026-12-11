@@ -14,11 +14,12 @@ public class Course {
     private GradebookWeight gradebookWeight;
 
     // Creating a new course
-    public Course(String name, String courseNum, LocalDate startDate, LocalDate endDate) {
+    public Course(String name, String courseNum, LocalDate startDate, LocalDate endDate, String notes) {
         this.name = name;
         this.courseNum = courseNum;
         this.startDate = startDate;
         this.endDate = endDate;
+        this.notes = notes;
         this.gradebookWeight = new GradebookWeight();
     }
 
@@ -69,6 +70,18 @@ public class Course {
 
     public void setCourseName(String name) {
         this.name = name;
+    }
+
+    public void setCourseNum(String courseNum) {
+        this.courseNum = courseNum;
+    }
+
+    public void setStartDate(LocalDate date) {
+        this.startDate = date;
+    }
+
+    public void setEnddate(LocalDate date) {
+        this.endDate = date;
     }
 
     public void setNotes(String notes) {
