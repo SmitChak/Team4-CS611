@@ -72,6 +72,18 @@ public class Course {
         this.name = name;
     }
 
+    public void setCourseNum(String courseNum) {
+        this.courseNum = courseNum;
+    }
+
+    public void setStartDate(LocalDate date) {
+        this.startDate = date;
+    }
+
+    public void setEnddate(LocalDate date) {
+        this.endDate = date;
+    }
+
     public void setNotes(String notes) {
         this.notes = notes;
     }
