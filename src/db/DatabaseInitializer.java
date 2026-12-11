@@ -58,11 +58,21 @@ public class DatabaseInitializer {
             "FOREIGN KEY (student_id) REFERENCES Students(student_id), " +
             "FOREIGN KEY (assignment_id) REFERENCES Assignments(assignment_id), " +
             "UNIQUE(student_id, assignment_id))";
+        
+        String createGradebookWeights = 
+            "CREATE TABLE IF NOT EXISTS GradebookWeights (" +
+            "weight_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+            "course_id INTEGER NOT NULL, " +
+            "assignment_type TEXT NOT NULL," +
+            "weight REAL NOT NULL CHECK(weight >= 0 AND weight <= 100)," +
+            "FOREIGN KEY (course_id) REFERENCES Courses(course_id)," +
+            "UNIQUE(course_id, assignment_type))";
 
         try (Connection connection = DatabaseConnection.getConnection();
              Statement statement = connection.createStatement()) {
 
             statement.execute(createCourses);
+            statement.execute(createGradebookWeights);
             statement.execute(createStudents);
             statement.execute(createEnrollments);
             statement.execute(createAssignments);

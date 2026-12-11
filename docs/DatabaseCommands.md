@@ -26,6 +26,8 @@
 - Delete:
     - Note: Don't have functionality to do so, but we can add if we want.
     - We can set instructions for prof to set assignment_type to `UNASSIGNED` if she doesn't want it to be counted towards the total.
+- To set a different weight for assignment type: `Assignment.setAssignmentType(AssignmentType type)`
+    - `void`: No response.
 
 ## Students
 - Insert/update student: Can only be done from spreadsheet. Prof cannot modify in app.
@@ -42,4 +44,6 @@
 - Update grade: `DatabaseManager.saveGrade(Grade grade)`
     - Returns: `-1` if fail.
 - Get grades for a student in course: `DatabaseManager.getGradesForStudentInCourse(Student student, Course course)`
-    - Returns: List<Grade>
+    - Returns: `List<Grade>`
+- Calculates student final grade: `GradeCalculator.getAverage(Course course, Student student)`
+    - Returns: `Double`

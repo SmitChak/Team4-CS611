@@ -8,12 +8,14 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import models.Assignment;
 import models.AssignmentType;
 import models.Course;
 import models.Enrollment;
 import models.Grade;
+import models.GradebookWeight;
 import models.Student;
 import utilities.Validator;
 
@@ -26,16 +28,30 @@ public class DatabaseManager {
     // ROW MAPPERS
     // ==========================================
 
-    private static final RowMapper<Course> COURSE_MAPPER = rs -> new Course(
-        rs.getInt("course_id"),
-        rs.getString("name"),
-        rs.getString("course_num"),
-        rs.getString("start_date") != null
-            ? LocalDate.parse(rs.getString("start_date")) : null,
-        rs.getString("end_date") != null
-            ? LocalDate.parse(rs.getString("end_date")) : null,
-        rs.getString("notes")
-    );
+    private static final RowMapper<GradebookWeight> GRADEBOOK_WEIGHT_MAPPER = rs -> {
+        GradebookWeight weights = new GradebookWeight();
+
+        AssignmentType type = AssignmentType.valueOf(rs.getString("assignment_type"));
+        weights.setWeightType(type, rs.getDouble("weight"));
+
+        return weights;
+    };
+
+    private static final RowMapper<Course> COURSE_MAPPER = rs -> { 
+        int courseId = rs.getInt("course_id");
+        GradebookWeight weights = getGradebookWeight(courseId);
+        return new Course(
+            rs.getInt("course_id"),
+            rs.getString("name"),
+            rs.getString("course_num"),
+            rs.getString("start_date") != null
+                ? LocalDate.parse(rs.getString("start_date")) : null,
+            rs.getString("end_date") != null
+                ? LocalDate.parse(rs.getString("end_date")) : null,
+            rs.getString("notes"),
+            weights
+        );
+    };
 
     private static final RowMapper<Student> STUDENT_MAPPER = rs -> new Student(
         rs.getInt("student_id"),
@@ -90,7 +106,7 @@ public class DatabaseManager {
             "(name, course_num, start_date, end_date, notes) " +
             "VALUES (?, ?, ?, ?, ?)";
 
-        int id = executeInsert(
+        int course_id = executeInsert(
             sql,
             course.getName(),
             course.getCourseNum(),
@@ -99,8 +115,77 @@ public class DatabaseManager {
             course.getNotes()
         );
 
-        course.setCourseId(id);
-        return id;
+        course.setCourseId(course_id);
+        int weightsSaved = saveGradebookWeights(course);
+        if (weightsSaved == -1) {
+            System.out.println("Failed to save course weights");
+            return -1;
+        }
+        return course_id;
+    }
+
+    /**
+     * Saves all assignment weights associated with a course.
+     * @param course            The course whose weights will be saved.
+     * @return                  Number of weights successfully inserted, or -1 if an insert fails.
+     */
+    public static int saveGradebookWeights(Course course) {
+
+        String insertSql =
+            "INSERT INTO GradebookWeights " +
+            "(course_id, assignment_type, weight) " +
+            "VALUES (?, ?, ?) " +
+            "ON CONFLICT(course_id, assignment_type) DO UPDATE SET " +
+            "weight = excluded.weight";
+
+        String selectSql =
+            "SELECT weight_id FROM GradebookWeights " +
+            "WHERE course_id = ? AND assignment_type = ?";
+
+        Map<AssignmentType, Double> weights = course.getGradebookWeight().getWeights();
+
+        int count = 0;
+        for (Map.Entry<AssignmentType, Double> entry : weights.entrySet()) {
+
+            int id = executeUpsertAndGetId(
+                insertSql,
+                new Object[] {
+                    course.getCourseId(),
+                    entry.getKey().name(),
+                    entry.getValue()
+                },
+                selectSql,
+                new Object[] {
+                    course.getCourseId(),
+                    entry.getKey().name()
+                }
+            );
+
+            if (id == -1) return -1;
+            count++;
+        }
+
+        return count;
+    }
+
+    public static GradebookWeight getGradebookWeight(int courseId) {
+        String sql =
+            "SELECT assignment_type, weight " +
+            "FROM GradebookWeights " +
+            "WHERE course_id = ?";
+        
+        GradebookWeight weights = new GradebookWeight();
+
+        List<GradebookWeight> results = executeQuery(
+            sql,
+            GRADEBOOK_WEIGHT_MAPPER,
+            courseId
+        );
+
+        for (GradebookWeight result: results) {
+            weights.setAllWeightType(result);
+        }
+        return weights;
     }
 
 
