@@ -37,7 +37,8 @@ public class GradebookFrame extends BaseFrame {
     Enrollment enrollment;
     DashboardFrame dashboardFrame;
 
-    Map<String, Object> studentListMapper;
+    private Map<String, String> studentListMapper;
+    private List<Enrollment> studentEnrollmentsList;
 
     JTable studentTable;
     String[] columns;
@@ -107,8 +108,18 @@ public class GradebookFrame extends BaseFrame {
         JButton saveNotesButton = createButton("Save Notes");
         saveNotesButton.addActionListener(e -> {
             fetchNotes();
-            System.out.println(studentListMapper.get("U23454534"));
-            // TODO Need to save the Notes into Data Base
+            // System.out.println(studentListMapper.get("U23454534"));
+            //Need to Save the Notes to DB
+            studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
+            for(Enrollment enrollment : studentEnrollmentsList){
+                System.out.println("HashMap : " + studentListMapper);
+                System.out.println("Student Uid : " + enrollment.getStudent().getuNumber());
+                System.out.println("Notes for Student : "+ enrollment.getStudent().getFirstName() + " :" + studentListMapper.get(enrollment.getStudent().getuNumber()));
+
+                enrollment.setNotes(studentListMapper.get(enrollment.getStudent().getuNumber()));
+                //For Now we will be saving all Comments to DB everytime we click the Save Button
+                DatabaseManager.saveEnrollment(enrollment);
+            }
         });
 
         JButton closeButton = createButton("Close");
@@ -163,6 +174,8 @@ public class GradebookFrame extends BaseFrame {
         List<Student> studentList = DatabaseManager.getAllStudents(course);
         List<Grade> gradeListPerStudent;
         List<Assignment> assignmentList = DatabaseManager.getAllAssignments(course);
+        studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
+
         System.out.println(assignmentList);
         int n = studentList.size();
 
@@ -197,7 +210,13 @@ public class GradebookFrame extends BaseFrame {
                         data[i][j] = "";
 
                 } else if (j == columns.length - 1) {
-                    data[i][j] = "";
+                    //Notes
+                    for(Enrollment studEnrollment : studentEnrollmentsList){
+                        if(studEnrollment.getStudent().getuNumber().equals(studentList.get(i).getuNumber()))
+                        {
+                            data[i][j] = studEnrollment.getNotes();
+                        }
+                    }
                 } else {
                     for (Grade grade : gradeListPerStudent) {
 
@@ -221,7 +240,8 @@ public class GradebookFrame extends BaseFrame {
         int col = assignmentList.size() + 3;
 
         for (int i = 0; i < studentList.size(); i++) {
-            studentListMapper.put(studentList.get(i).getuNumber(), studentTable.getValueAt(i, col - 1));
+            System.out.println("Note Fetching From Table : " + (String)studentTable.getValueAt(i, col - 1) + " " +studentTable.getValueAt(i, col - 1));
+            studentListMapper.put(studentList.get(i).getuNumber(), (String)studentTable.getValueAt(i, col - 1));
         }
     }
 

@@ -22,6 +22,8 @@ import javax.swing.ToolTipManager;
 
 import db.DatabaseManager;
 import models.Course;
+import utilities.GradeCalculator;
+
 import java.awt.Dimension;
 
 public class DashboardFrame extends BaseFrame {
@@ -92,7 +94,7 @@ public class DashboardFrame extends BaseFrame {
             currentCoursePanel.add(
                     createCourseCard(course.getName(), course.getStartDate().toString(), course.getEndDate().toString(),
                             DatabaseManager.getAllStudents(course).size(),
-                            DatabaseManager.getAllAssignments(course).size(), "0", course));
+                            DatabaseManager.getAllAssignments(course).size(), GradeCalculator.getClassAverage(course), course));
         }
 
         JScrollPane scrollPaneCurrentCourse = new JScrollPane(
@@ -154,7 +156,7 @@ public class DashboardFrame extends BaseFrame {
 
     // Create and return a panel displaying a course's information.
     JPanel createCourseCard(String courseName, String startDate, String endDate, int studentNum, int assignmentNum,
-            String classAvg, Course course) {
+            double classAvg, Course course) {
         JPanel cardPanel = new JPanel();
         cardPanel.setLayout(new BoxLayout(cardPanel, BoxLayout.Y_AXIS));
         cardPanel.setBackground(Color.WHITE);
@@ -210,7 +212,7 @@ public class DashboardFrame extends BaseFrame {
 
         JLabel assignmentNumLabel = createLabel("Assignments: " + assignmentNum,
                 new Font(Font.SANS_SERIF, Font.PLAIN, 15));
-        JLabel classAvergLabel = createLabel("Class Avg: " + classAvg, new Font(Font.SANS_SERIF, Font.PLAIN, 15));
+        JLabel classAvergLabel = createLabel("Class Avg (%): " + classAvg, new Font(Font.SANS_SERIF, Font.PLAIN, 15));
 
         cardPanel.setPreferredSize(new Dimension(540, 250));
         cardPanel.add(courseLabel);

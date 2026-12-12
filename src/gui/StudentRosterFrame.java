@@ -2,18 +2,17 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
-import java.sql.DatabaseMetaData;
 import java.util.List;
 
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 
 import db.DatabaseManager;
 import models.Course;
+import models.Enrollment;
 import models.Student;
 
 public class StudentRosterFrame extends BaseFrame {
@@ -21,6 +20,7 @@ public class StudentRosterFrame extends BaseFrame {
     private Course course;
 
     private List<Student> studentList;
+    private List<Enrollment> studentEnrollmentsList;
 
     private Object[][] data;
     private String[] columns;
@@ -75,6 +75,7 @@ public class StudentRosterFrame extends BaseFrame {
         
         columns = new String[] { "U-Number", "First Name", "Last Name", "Email", "Notes" };
         data = new Object[studentList.size()][columns.length];
+        studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
 
         for (int i = 0; i < studentList.size(); i++) {
             System.out.println(studentList.get(i).getuNumber());
@@ -82,7 +83,14 @@ public class StudentRosterFrame extends BaseFrame {
             data[i][1] = studentList.get(i).getFirstName();
             data[i][2] = studentList.get(i).getLastName();
             data[i][3] = studentList.get(i).getEmail();
-            data[i][4] = "";
+            for(Enrollment enrollment : studentEnrollmentsList)
+            {
+                if(enrollment.getStudent().getuNumber().equals(studentList.get(i).getuNumber()))
+                {
+                    data[i][4] = enrollment.getNotes();
+                }
+            }
+            
         }
         JTable studentTable = createJTable(data, columns, 4);
         return studentTable;
