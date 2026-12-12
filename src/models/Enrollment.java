@@ -43,4 +43,8 @@ public class Enrollment {
     public void setEnrollmentId(int enrollmentId) {
         this.enrollmentId = enrollmentId;
     }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
 }

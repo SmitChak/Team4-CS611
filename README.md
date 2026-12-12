@@ -16,9 +16,9 @@ A Java-based grading application built with **Java Swing** and **SQLite**. The a
 src/
   ├── gui/              # Frontend classes and Swing components
   ├── models/           # Data models
-  │   ├── utilities/    # CSV handling, validation, and helper classes
-  │   ├── db/           # Database connection, initialization, and management
-  │   └── Main.java     # Application entry point
+  ├── utilities/    # CSV handling, validation, and helper classes
+  ├── db/           # Database connection, initialization, and management
+  └── Main.java     # Application entry point
 data/                   # SQLite database and test/import CSV files
 doc/                    # Project documentation
 lib/                    # External libraries

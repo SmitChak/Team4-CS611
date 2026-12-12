@@ -50,4 +50,8 @@ public class Assignment {
     public void setAssignmentId(int assigmentId) {
         this.assignmentId = assigmentId;
     }
+
+    public void setAssignmentType(AssignmentType type) {
+        this.type = type;
+    }
 }
