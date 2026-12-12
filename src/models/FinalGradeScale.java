@@ -8,11 +8,16 @@ import java.util.*;
  * minimum percentages that the professor can change.
  */
 public class FinalGradeScale {
+    private int finalGradeScaleId;
+    private int courseId;
+
     // Letter grade -> minimum percentage, from the highest letter to the lowest
     private Map<String, Double> thresholds = new LinkedHashMap<>();
 
-    // Creates the standard scale: A 93+, A- 90-92, B+ 87-89, ... F below 60
-    public FinalGradeScale() {
+    // Create a new grade scale for a course.
+    // Starts as the standard scale: A 93+, A- 90-92, B+ 87-89, ... F below 60
+    public FinalGradeScale(int courseId) {
+        this.courseId = courseId;
         thresholds.put("A", 93.0);
         thresholds.put("A-", 90.0);
         thresholds.put("B+", 87.0);
@@ -27,14 +32,27 @@ public class FinalGradeScale {
         thresholds.put("F", 0.0);
     }
 
-    // Creates a scale from saved thresholds, e.g. when loading from the database
-    public FinalGradeScale(Map<String, Double> savedThresholds) {
-        this();
+    // Loading a saved grade scale.
+    public FinalGradeScale(int finalGradeScaleId, int courseId, Map<String, Double> savedThresholds) {
+        this(courseId);
+        this.finalGradeScaleId = finalGradeScaleId;
         for (String letter : thresholds.keySet()) {
             if (savedThresholds.containsKey(letter)) {
                 thresholds.put(letter, savedThresholds.get(letter));
             }
         }
+    }
+
+    public int getFinalGradeScaleId() {
+        return finalGradeScaleId;
+    }
+
+    public int getCourseId() {
+        return courseId;
+    }
+
+    public void setFinalGradeScaleId(int finalGradeScaleId) {
+        this.finalGradeScaleId = finalGradeScaleId;
     }
 
     // Read-only, so thresholds can only be changed through setThreshold()

@@ -8,7 +8,7 @@ public class FinalGradeScaleTest {
     private static int failures = 0;
 
     public static void main(String[] args) {
-        FinalGradeScale scale = new FinalGradeScale();
+        FinalGradeScale scale = new FinalGradeScale(1);
 
         // Standard scale: each cutoff and the value just below it
         checkLetter(scale, 93, "A");
@@ -54,9 +54,12 @@ public class FinalGradeScaleTest {
         checkLetter(scale, 91.5, "A-");       // scale unchanged after rejected changes
 
         // Loading a saved scale
-        FinalGradeScale loaded = new FinalGradeScale(scale.getThresholds());
+        FinalGradeScale loaded = new FinalGradeScale(5, 1, scale.getThresholds());
         checkLetter(loaded, 91.5, "A-");
         checkLetter(loaded, 91.4, "B+");
+        checkValue("loaded id", loaded.getFinalGradeScaleId(), 5);
+        checkValue("loaded course id", loaded.getCourseId(), 1);
+        checkValue("new scale id before saving", new FinalGradeScale(1).getFinalGradeScaleId(), 0);
 
         if (failures == 0) {
             System.out.println("All checks passed.");
@@ -72,6 +75,16 @@ public class FinalGradeScaleTest {
             System.out.println("PASS: " + percent + " -> " + actual);
         } else {
             System.out.println("FAIL: " + percent + " -> " + actual + ", expected " + expected);
+            failures++;
+        }
+    }
+
+    // Prints PASS or FAIL for an id
+    static void checkValue(String name, int actual, int expected) {
+        if (actual == expected) {
+            System.out.println("PASS: " + name + " = " + actual);
+        } else {
+            System.out.println("FAIL: " + name + " = " + actual + ", expected " + expected);
             failures++;
         }
     }

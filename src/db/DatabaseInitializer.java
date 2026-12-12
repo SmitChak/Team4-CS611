@@ -68,14 +68,27 @@ public class DatabaseInitializer {
             "FOREIGN KEY (course_id) REFERENCES Courses(course_id)," +
             "UNIQUE(course_id, assignment_type))";
 
-        // One row per course and letter grade: the minimum percentage for that letter.
-        String createGradeThresholds =
-            "CREATE TABLE IF NOT EXISTS GradeThresholds (" +
-            "course_id INTEGER NOT NULL, " +
-            "letter TEXT NOT NULL, " +
-            "min_percent REAL NOT NULL CHECK(min_percent >= 0 AND min_percent <= 100), " +
+        // One grade scale per course. Each column is the minimum percentage for that letter.
+        // F is always 0, so it isn't stored. The CHECK keeps the letters in order between 0 and 100.
+        String createFinalGradeScales =
+            "CREATE TABLE IF NOT EXISTS FinalGradeScales (" +
+            "final_grade_scale_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+            "course_id INTEGER NOT NULL UNIQUE, " +
+            "a REAL NOT NULL, " +
+            "a_minus REAL NOT NULL, " +
+            "b_plus REAL NOT NULL, " +
+            "b REAL NOT NULL, " +
+            "b_minus REAL NOT NULL, " +
+            "c_plus REAL NOT NULL, " +
+            "c REAL NOT NULL, " +
+            "c_minus REAL NOT NULL, " +
+            "d_plus REAL NOT NULL, " +
+            "d REAL NOT NULL, " +
+            "d_minus REAL NOT NULL, " +
             "FOREIGN KEY (course_id) REFERENCES Courses(course_id), " +
-            "PRIMARY KEY (course_id, letter))";
+            "CHECK(100 >= a AND a > a_minus AND a_minus > b_plus AND b_plus > b " +
+            "AND b > b_minus AND b_minus > c_plus AND c_plus > c AND c > c_minus " +
+            "AND c_minus > d_plus AND d_plus > d AND d > d_minus AND d_minus > 0))";
 
         try (Connection connection = DatabaseConnection.getConnection();
              Statement statement = connection.createStatement()) {
@@ -86,7 +99,7 @@ public class DatabaseInitializer {
             statement.execute(createEnrollments);
             statement.execute(createAssignments);
             statement.execute(createGrades);
-            statement.execute(createGradeThresholds);
+            statement.execute(createFinalGradeScales);
 
             System.out.println("Database tables are ready.");
 
