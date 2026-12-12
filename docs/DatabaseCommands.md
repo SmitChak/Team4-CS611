@@ -31,14 +31,20 @@
 
 ## Students
 - Insert/update student: Can only be done from spreadsheet. Prof cannot modify in app.
-- Get all students in a course: `DatabaseManager.getAllStudents(Course course)`
-    - Returns: `List<Student>`
+- Get all students in a course: `DatabaseManager.getAllEnrollments(Course course)`
+    - Returns: `List<Enrollment>`
+    - To use,
+    ```
+    for (Enrollment enrollment: Enrollments) {
+        Student student = enrollment.getStudent()             # This will return Student object.
+        String notes = enrollment.getNotes()
+    }
+    ```
 - Get a student in a course: `DatabaseManager.getStudentInCourse(Student student, Course course)`
     - Returns: `Student`
     - Note: I'm not sure if this is necessary. Might not need(???)
 - Update student notes: `DatabaseManager.saveEnrollment(Enrollment enrollment)`
     - Return `-1` if fail.
-
 
 ## Grades
 - Update grade: `DatabaseManager.saveGrade(Grade grade)`
@@ -46,4 +52,8 @@
 - Get grades for a student in course: `DatabaseManager.getGradesForStudentInCourse(Student student, Course course)`
     - Returns: `List<Grade>`
 - Calculates student final grade: `GradeCalculator.getAverage(Course course, Student student)`
+    - Returns: `Double`
+- Calculates course average: `GradeCalculator.getClassAverage(Course course`
+    - Returns: `Double`
+- Return the grade average: Grade.getPercentage()
     - Returns: `Double`

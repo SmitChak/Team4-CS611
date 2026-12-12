@@ -85,6 +85,17 @@ public class DatabaseManager {
         );
     };
 
+    private static final RowMapper<Enrollment> ENROLLMENT_MAPPER = rs -> {
+        Course course = COURSE_MAPPER.mapRow(rs);
+        Student student = STUDENT_MAPPER.mapRow(rs);
+        return new Enrollment(
+            rs.getInt("enrollment_id"),
+            course,
+            student,
+            rs.getString("notes")
+        );
+    };
+
 
     // ==========================================
     // COURSE METHODS
@@ -330,6 +341,11 @@ public class DatabaseManager {
     }
 
 
+    /**
+     * Get students object list in course.
+     * @param course            The course object. 
+     * @return                  List of student objects.
+     */
     public static List<Student> getAllStudents(Course course) {
 
         if (course == null || course.getCourseId() <= 0) {
@@ -343,9 +359,41 @@ public class DatabaseManager {
             "ON Students.student_id = Enrollments.student_id " +
             "WHERE Enrollments.course_id = ?";
 
+
         return executeQuery(
             sql,
             STUDENT_MAPPER,
+            course.getCourseId()
+        );
+    }
+
+    /**
+     * Get students with their notes for course.
+     * @param course            The course object.
+     * @return                  List of student with notes field in course.
+     */
+    public static List<Enrollment> getAllEnrollments(Course course) {
+
+        if (course == null || course.getCourseId() <= 0) {
+            return new ArrayList<>();
+        }
+
+        String sql =
+            "SELECT Students.*, " +
+            "Enrollments.enrollment_id, " +
+            "Enrollments.notes AS notes, " +
+            "Courses.* " +
+            "FROM Students " +
+            "JOIN Enrollments " +
+            "ON Students.student_id = Enrollments.student_id " +
+            "JOIN Courses " +
+            "ON Enrollments.course_id = Courses.course_id " +
+            "WHERE Enrollments.course_id = ?";
+
+
+        return executeQuery(
+            sql,
+            ENROLLMENT_MAPPER,
             course.getCourseId()
         );
     }
