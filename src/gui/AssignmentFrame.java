@@ -39,15 +39,15 @@ public class AssignmentFrame extends BaseFrame {
     private DashboardFrame dashboardFrame;
 
     private List<Assignment> assignmentList;
-    private JTable assignmentTable;
+    JTable assignmentTable;
 
     private FinalGradeScale gradeScale;
     // Letter grade -> text field for its minimum percentage
-    private Map<String, JTextField> minFields = new LinkedHashMap<>();
+    Map<String, JTextField> minFields = new LinkedHashMap<>();
     // Letter grade -> label showing which whole-number grades get that letter
-    private Map<String, JLabel> rangeLabels = new LinkedHashMap<>();
+    Map<String, JLabel> rangeLabels = new LinkedHashMap<>();
 
-    private JLabel statusLabel;
+    JLabel statusLabel;
 
     AssignmentFrame(Course course, DashboardFrame dashboardFrame) {
         super("Grading Assistant", 1200, 650);

@@ -30,8 +30,8 @@ public class GradebookWeightFrame extends BaseFrame {
     private Course course;
     private AssignmentType[] types = AssignmentType.values();
 
-    private JTable weightTable;
-    private JLabel statusLabel;
+    JTable weightTable;
+    JLabel statusLabel;
 
     GradebookWeightFrame(Course course) {
         super("Grading Assistant", 700, 500);
