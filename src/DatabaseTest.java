@@ -12,7 +12,8 @@ public class DatabaseTest {
                 "Test Course",
                 "CS 999",
                 LocalDate.now().minusDays(1),
-                LocalDate.now().plusMonths(3));
+                LocalDate.now().plusMonths(3),
+            "Notest");
 
         course.setNotes("Testing course creation");
 
@@ -47,7 +48,8 @@ public class DatabaseTest {
                 "Invalid Course",
                 "CS 998",
                 LocalDate.now(),
-                LocalDate.now().minusDays(10));
+                LocalDate.now().minusDays(10),
+            "Notes");
 
         int courseId = DatabaseManager.saveCourse(course);
 

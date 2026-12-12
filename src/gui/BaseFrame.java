@@ -3,8 +3,9 @@ package gui;
 import java.awt.*;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JTable;
 import javax.swing.JTextField;
-
+import javax.swing.table.DefaultTableModel;
 import javax.swing.BorderFactory;
 
 import javax.swing.BoxLayout;
@@ -25,7 +26,7 @@ public abstract class BaseFrame extends JFrame {
     private JPanel headerPanel;
     private JPanel contentPanel;
     private JButton logOut;
-
+    private JPanel logOutPanel;
     private String title;
 
     private int width;
@@ -80,6 +81,17 @@ public abstract class BaseFrame extends JFrame {
         setLocationRelativeTo(null);
         setVisible(true);
     }
+    
+    //Returns haderPanel
+    JPanel getHeaderPanel()
+    {
+        return headerPanel;
+    }
+
+    //Returns Logout Panel
+    JPanel getLogoutPanel(){
+        return logOutPanel;
+    }
 
     // Creates a common Header
     void createHeader(String title, String subtitle, boolean isLoginPage) {
@@ -105,7 +117,7 @@ public abstract class BaseFrame extends JFrame {
 
         // If it is a Login Page then dont add the Logout Button else add it
         if (!isLoginPage) {
-            JPanel logOutPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+            logOutPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
             logOutPanel.setOpaque(false);
             logOut = createButton("Log Out");
             logOut.setPreferredSize(new Dimension(120, 35));
@@ -220,4 +232,16 @@ public abstract class BaseFrame extends JFrame {
         return msg;
     }
 
+    JTable createJTable(Object[][] data, String[] columns, int editableColumn)
+    {
+        DefaultTableModel model = new DefaultTableModel(data, columns) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    // Only column index 3 is editable; all others behave like read-only JLabels
+                    return column == editableColumn;
+                }
+            };
+
+            return new JTable(model);
+    }
 }

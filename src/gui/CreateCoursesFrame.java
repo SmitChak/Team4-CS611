@@ -12,7 +12,6 @@ import java.awt.Font;
 
 //Java Spinner Imports for Date Type
 import javax.swing.*;
-import java.util.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -84,7 +83,7 @@ public class CreateCoursesFrame extends BaseFrame {
         // If this is an Update Operation then we shall Fill the Text Field with the
         // Course Name
         courseName.setText(
-                course != null 
+                course != null
                         ? course.getName()
                         : "");
 
@@ -93,7 +92,7 @@ public class CreateCoursesFrame extends BaseFrame {
         // If this is an Update Operation then we shall Fill the Text Field with the
         // Course Code
         courseCode.setText(
-                course != null 
+                course != null
                         ? course.getCourseNum()
                         : "");
 
@@ -131,14 +130,14 @@ public class CreateCoursesFrame extends BaseFrame {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
         courseStartDate.setText(
-                course != null 
+                course != null
                         ? course.getStartDate().format(formatter)
                         : "");
 
         courseEndDate = new JFormattedTextField(dateFormat);
 
         courseEndDate.setText(
-                course != null 
+                course != null
                         ? course.getEndDate().format(formatter)
                         : "");
 
@@ -172,7 +171,7 @@ public class CreateCoursesFrame extends BaseFrame {
         // If this is an Update Operation then we shall Fill the Text Field with the
         // Course Notes
         courseNote.setText(
-                course != null 
+                course != null
                         ? course.getNotes()
                         : "");
 
@@ -209,8 +208,6 @@ public class CreateCoursesFrame extends BaseFrame {
             updateCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
             classDetailsPanel.add(updateCourseBtn);
             updateCourseBtn.addActionListener(e -> {
-                System.out.println(
-                        "Course " + courseName.getText() + " - " + courseCode.getText() + " is updated and saved");
                 updateCourse();
             });
         }
@@ -218,11 +215,10 @@ public class CreateCoursesFrame extends BaseFrame {
         cancelCourseBtn = createButton("Cancel");
         cancelCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
         classDetailsPanel.add(cancelCourseBtn);
-        //If Cancel Button is pressed just close the current Frame.
+        // If Cancel Button is pressed just close the current Frame.
         cancelCourseBtn.addActionListener(e -> {
             dispose();
         });
-
 
         inputPanel.setOpaque(false);
         classInfoPanel.setOpaque(false);
@@ -303,15 +299,29 @@ public class CreateCoursesFrame extends BaseFrame {
 
         endDate = LocalDate.parse(courseEndDate.getText(), formatter);
 
-        Course course = new Course(courseName.getText(), courseCode.getText(), startDate, endDate);
+        Course course = new Course(courseName.getText(), courseCode.getText(), startDate, endDate,
+                courseNote.getText());
         DatabaseManager.saveCourse(course);
         dashboardFrame.revalidateDashboard();
         dispose();
     }
 
     void updateCourse() {
+
+        // Format the Dates into Local Date Format to be used by the Course Class for
+        // initialisation
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                .withResolverStyle(ResolverStyle.STRICT);
+
+        startDate = LocalDate.parse(courseStartDate.getText(), formatter);
+
+        endDate = LocalDate.parse(courseEndDate.getText(), formatter);
+
         course.setCourseName(courseName.getText());
         course.setNotes(courseNote.getText());
+        course.setCourseNum(courseCode.getText());
+        course.setStartDate(startDate);
+        course.setEnddate(endDate);
 
         int result = DatabaseManager.updateCourse(course);
 
