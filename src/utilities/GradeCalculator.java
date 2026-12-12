@@ -26,6 +26,25 @@ public class GradeCalculator {
         return calculate(assignments, grades, gradebookWeight);
     }
 
+
+    /**
+     * Calculate the class average.
+     * @param course                The course object.
+     * @return                      The class average.
+     */
+    public static double getClassAverage(Course course) {
+        List<Student> students = DatabaseManager.getAllStudents(course);
+        if (students.isEmpty()) return 0.0;
+
+        double totalGrade = 0.0;
+        for (Student student: students) {
+            double studentAverage = getAverage(course, student);
+            totalGrade += studentAverage;
+        }
+        
+        return Math.round((totalGrade / students.size()) * 100.0) / 100.0;
+    }
+
     /**
      * The mathemtical portion to calculate a student's current average.
      * @param assignments                   List of assignments inputed in course.
