@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,14 +31,12 @@ public class DatabaseManager {
     // ROW MAPPERS
     // ==========================================
 
-    private static final RowMapper<GradebookWeight> GRADEBOOK_WEIGHT_MAPPER = rs -> {
-        GradebookWeight weights = new GradebookWeight();
-
-        AssignmentType type = AssignmentType.valueOf(rs.getString("assignment_type"));
-        weights.setWeightType(type, rs.getDouble("weight"));
-
-        return weights;
-    };
+    // One weight row: assignment type -> weight
+    private static final RowMapper<Map.Entry<AssignmentType, Double>> GRADEBOOK_WEIGHT_MAPPER = rs ->
+        new AbstractMap.SimpleEntry<AssignmentType, Double>(
+            AssignmentType.valueOf(rs.getString("assignment_type")),
+            rs.getDouble("weight")
+        );
 
     private static final RowMapper<Course> COURSE_MAPPER = rs -> { 
         int courseId = rs.getInt("course_id");
@@ -210,14 +209,16 @@ public class DatabaseManager {
         
         GradebookWeight weights = new GradebookWeight();
 
-        List<GradebookWeight> results = executeQuery(
+        List<Map.Entry<AssignmentType, Double>> results = executeQuery(
             sql,
             GRADEBOOK_WEIGHT_MAPPER,
             courseId
         );
 
-        for (GradebookWeight result: results) {
-            weights.setAllWeightType(result);
+        // Set each saved weight directly. (Merging a separate GradebookWeight per row
+        // also copied that object's default weights, so the saved weights were lost.)
+        for (Map.Entry<AssignmentType, Double> row : results) {
+            weights.setWeightType(row.getKey(), row.getValue());
         }
         return weights;
     }
