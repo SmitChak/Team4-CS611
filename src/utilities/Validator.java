@@ -3,6 +3,7 @@ package utilities;
 import models.Assignment;
 import models.Course;
 import models.Enrollment;
+import models.FinalGradeScale;
 import models.Grade;
 import models.Student;
 
@@ -97,6 +98,14 @@ public class Validator {
             enrollment.getStudent().getStudentId() <= 0) {
             return false;
         }
+
+        return true;
+    }
+
+    public static boolean isValidFinalGradeScale(FinalGradeScale scale) {
+        if (scale == null) return false;
+
+        if (scale.getCourseId() <= 0) return false;
 
         return true;
     }

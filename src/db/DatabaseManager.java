@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,6 +15,7 @@ import models.Assignment;
 import models.AssignmentType;
 import models.Course;
 import models.Enrollment;
+import models.FinalGradeScale;
 import models.Grade;
 import models.GradebookWeight;
 import models.Student;
@@ -93,6 +95,27 @@ public class DatabaseManager {
             course,
             student,
             rs.getString("notes")
+        );
+    };
+
+    private static final RowMapper<FinalGradeScale> FINAL_GRADE_SCALE_MAPPER = rs -> {
+        Map<String, Double> thresholds = new HashMap<>();
+        thresholds.put("A", rs.getDouble("a"));
+        thresholds.put("A-", rs.getDouble("a_minus"));
+        thresholds.put("B+", rs.getDouble("b_plus"));
+        thresholds.put("B", rs.getDouble("b"));
+        thresholds.put("B-", rs.getDouble("b_minus"));
+        thresholds.put("C+", rs.getDouble("c_plus"));
+        thresholds.put("C", rs.getDouble("c"));
+        thresholds.put("C-", rs.getDouble("c_minus"));
+        thresholds.put("D+", rs.getDouble("d_plus"));
+        thresholds.put("D", rs.getDouble("d"));
+        thresholds.put("D-", rs.getDouble("d_minus"));
+
+        return new FinalGradeScale(
+            rs.getInt("final_grade_scale_id"),
+            rs.getInt("course_id"),
+            thresholds
         );
     };
 
@@ -654,6 +677,95 @@ public class DatabaseManager {
             student.getStudentId(),
             course.getCourseId()
         );
+    }
+
+
+    // ==========================================
+    // GRADE SCALE METHODS
+    // ==========================================
+
+    /**
+     * Saves a course's grade scale, or updates it if the course already has one.
+     * @param scale         The grade scale to be saved.
+     * @return              final_grade_scale_id. Else, -1.
+     */
+    public static int saveGradeScale(FinalGradeScale scale) {
+
+        if (!Validator.isValidFinalGradeScale(scale)) {
+            System.out.println("Invalid grade scale information.");
+            return -1;
+        }
+
+        String insertSql =
+            "INSERT INTO FinalGradeScales " +
+            "(course_id, a, a_minus, b_plus, b, b_minus, c_plus, c, c_minus, d_plus, d, d_minus) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+            "ON CONFLICT(course_id) DO UPDATE SET " +
+            "a = excluded.a, a_minus = excluded.a_minus, " +
+            "b_plus = excluded.b_plus, b = excluded.b, b_minus = excluded.b_minus, " +
+            "c_plus = excluded.c_plus, c = excluded.c, c_minus = excluded.c_minus, " +
+            "d_plus = excluded.d_plus, d = excluded.d, d_minus = excluded.d_minus";
+
+        String selectSql =
+            "SELECT final_grade_scale_id FROM FinalGradeScales " +
+            "WHERE course_id = ?";
+
+        Map<String, Double> thresholds = scale.getThresholds();
+
+        int id = executeUpsertAndGetId(
+            insertSql,
+            new Object[] {
+                scale.getCourseId(),
+                thresholds.get("A"),
+                thresholds.get("A-"),
+                thresholds.get("B+"),
+                thresholds.get("B"),
+                thresholds.get("B-"),
+                thresholds.get("C+"),
+                thresholds.get("C"),
+                thresholds.get("C-"),
+                thresholds.get("D+"),
+                thresholds.get("D"),
+                thresholds.get("D-")
+            },
+            selectSql,
+            new Object[] {
+                scale.getCourseId()
+            }
+        );
+
+        if (id > 0) {
+            scale.setFinalGradeScaleId(id);
+        }
+
+        return id;
+    }
+
+    /**
+     * Gets a course's grade scale.
+     * @param course        The course to look up.
+     * @return              The saved scale. If none is saved yet, a new standard scale
+     *                      for the course (not saved). If the course is invalid, null.
+     */
+    public static FinalGradeScale getGradeScale(Course course) {
+
+        if (course == null || course.getCourseId() <= 0) {
+            return null;
+        }
+
+        String sql =
+            "SELECT * FROM FinalGradeScales WHERE course_id = ?";
+
+        FinalGradeScale scale = firstOrNull(executeQuery(
+            sql,
+            FINAL_GRADE_SCALE_MAPPER,
+            course.getCourseId()
+        ));
+
+        if (scale == null) {
+            return new FinalGradeScale(course.getCourseId());
+        }
+        return scale;
     }
 
 

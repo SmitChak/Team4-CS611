@@ -57,3 +57,19 @@
     - Returns: `Double`
 - Return the grade average: Grade.getPercentage()
     - Returns: `Double`
+
+## Grade Scale
+- Get a course's grade scale: `DatabaseManager.getGradeScale(Course course)`
+    - Returns: `FinalGradeScale`
+    - Returns the standard scale (93+ A, 90-92 A-, ...) if none has been saved for the course yet.
+    - Returns `null` if the course is invalid.
+- Save a course's grade scale: `DatabaseManager.saveGradeScale(FinalGradeScale scale)`
+    - Return `-1` if fail.
+    - Else, returns `final_grade_scale_id`.
+    - Saving again for the same course updates its scale.
+- New scale for a course: `new FinalGradeScale(int courseId)`
+    - Starts as the standard scale.
+- Change a cutoff (then save): `scale.setThreshold(String letter, double minPercent)`
+    - Returns `false` if the cutoff is outside 0-100 or out of order with the letters around it.
+- Get a letter grade: `scale.getLetterGrade(double percent)`
+    - Returns: `String`, e.g. `"A-"`
