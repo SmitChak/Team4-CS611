@@ -27,10 +27,14 @@ import utilities.FileLoader;
 import utilities.GradeCalculator;
 
 /**
- * Used to test the Assignments & Weights screens and the gradebook's Letter Grade column.
- * Opens the real windows and changes them from code, as if someone were clicking.
- * Run it from the project folder, like Main. It needs a desktop because it opens windows.
- * It runs on an empty test database and puts data/grading.db back when it's done.
+ * Used to test the Assignments & Weights screens and the gradebook's Letter
+ * Grade column.
+ * Opens the real windows and changes them from code, as if someone were
+ * clicking.
+ * Run it from the project folder, like Main. It needs a desktop because it
+ * opens windows.
+ * It runs on an empty test database and puts data/grading.db back when it's
+ * done.
  */
 public class AssignmentFrameTest {
     private static int failures = 0;
@@ -50,11 +54,13 @@ public class AssignmentFrameTest {
         try {
             DatabaseInitializer.initialize();
 
-            Course course = new Course("Test Course", "CS 001", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 12, 17), "");
+            Course course = new Course("Test Course", "CS 001", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 12, 17),
+                    "");
             course.setCourseId(DatabaseManager.saveCourse(course));
             FileLoader.readCSV("data/sample_grades.csv", course);
 
-            Course emptyCourse = new Course("Empty Course", "CS 002", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 12, 17), "");
+            Course emptyCourse = new Course("Empty Course", "CS 002", LocalDate.of(2026, 9, 1),
+                    LocalDate.of(2026, 12, 17), "");
             emptyCourse.setCourseId(DatabaseManager.saveCourse(emptyCourse));
 
             testAssignmentFrame(course);
@@ -151,8 +157,8 @@ public class AssignmentFrameTest {
 
         check("columns end with Final Grades, Letter Grade, Notes",
                 table.getColumnName(columns - 3).equals("Final Grades")
-                && table.getColumnName(columns - 2).equals("Letter Grade")
-                && table.getColumnName(columns - 1).equals("Notes"));
+                        && table.getColumnName(columns - 2).equals("Letter Grade")
+                        && table.getColumnName(columns - 1).equals("Notes"));
         check("only Notes can be edited",
                 table.isCellEditable(0, columns - 1) && !table.isCellEditable(0, columns - 2));
 
@@ -175,7 +181,8 @@ public class AssignmentFrameTest {
             frame.fetchNotes();
         });
         check("Save Notes still reads the Notes column",
-                "test note".equals(frame.studentListMapper.get(students.get(0).getuNumber())));
+                "test note".equals(
+                        frame.getStudentNote(students.get(0).getuNumber())));
 
         doOnScreen(() -> frame.dispose());
     }
@@ -218,9 +225,9 @@ public class AssignmentFrameTest {
         GradebookWeight saved = DatabaseManager.getCourse(course).getGradebookWeight();
         check("weights saved as 20/50/30/0",
                 saved.getWeight(AssignmentType.INDEPENDENT_ASSIGNMENTS) == 20.0
-                && saved.getWeight(AssignmentType.MIDTERM) == 50.0
-                && saved.getWeight(AssignmentType.FINAL) == 30.0
-                && saved.getWeight(AssignmentType.UNASSIGNED) == 0.0);
+                        && saved.getWeight(AssignmentType.MIDTERM) == 50.0
+                        && saved.getWeight(AssignmentType.FINAL) == 30.0
+                        && saved.getWeight(AssignmentType.UNASSIGNED) == 0.0);
         check("window closes after saving", !frame.isDisplayable());
     }
 

@@ -268,6 +268,10 @@ public class GradebookFrame extends BaseFrame {
         
     }
 
+    public Object getStudentNote(String uNumber) {
+    return studentListMapper.get(uNumber);
+}
+
     void gradeBookPanelRefresh() {
         gradeBookPanel.removeAll();
         headerPanel.remove(csvButton);
