@@ -113,7 +113,7 @@ public class DashboardFrame extends BaseFrame {
         for (Course course : pastCourseList) {
             previousCoursePanel.add(
                     createCourseCard(course.getName(), course.getStartDate().toString(),
-                            course.getEndDate().toString()));
+                            course.getEndDate().toString(), course));
         }
 
         JPanel currentSemesterPanel = createCourseSection(
@@ -233,7 +233,7 @@ public class DashboardFrame extends BaseFrame {
 
         JButton assignmeButton = createButton("Assignments");
         assignmeButton.addActionListener(e -> {
-            openAssignments(courseName);
+            openAssignments(course);
         });
 
         courseActionPanel.add(gradebookButton, BorderLayout.WEST);
@@ -250,7 +250,7 @@ public class DashboardFrame extends BaseFrame {
     // Information for Previous Semester
     // TODO : Need to Check if we want this to be clickable for now as what we did
     // for current semester
-    JPanel createCourseCard(String courseName, String startDate, String endDate) {
+    JPanel createCourseCard(String courseName, String startDate, String endDate, Course course) {
         JPanel cardPanel = new JPanel();
         cardPanel.setLayout(new BoxLayout(cardPanel, BoxLayout.Y_AXIS));
         cardPanel.setBackground(Color.WHITE);
@@ -272,7 +272,7 @@ public class DashboardFrame extends BaseFrame {
 
         JButton assignmeButton = createButton("Assignments");
         assignmeButton.addActionListener(e -> {
-            openAssignments(courseName);
+            openAssignments(course);
         });
 
         assignmeButton.setPreferredSize(new Dimension(125, 35));
@@ -320,8 +320,9 @@ public class DashboardFrame extends BaseFrame {
     }
 
     // Opens the Assignment for specific courses
-    void openAssignments(String courseName) {
-        System.out.println("Opening Assignments for " + courseName);
+    void openAssignments(Course course) {
+        System.out.println("Opening Assignments for " + course.getName());
+        new AssignmentFrame(course, this);
     }
 
     // Opens the available student Roster for this Course
