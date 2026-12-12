@@ -1,4 +1,3 @@
-import java.io.File;
 import java.time.LocalDate;
 
 import db.DatabaseInitializer;
@@ -13,19 +12,9 @@ import utilities.*;
  */
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Attempting database initialization...");
-
-        //File databaseFile = new File("data/grading.db");
-
-        // if (!databaseFile.exists()) {
-        //     System.out.println("Database not found. Initializing...");
-        //     DatabaseInitializer.initialize();
-        // } else {
-        //     System.out.println("Database already exists. Skipping initialization.");
-        // }
-
-        // System.out.println("Complete.");
-
+        // Runs on every startup so tables added later (e.g. FinalGradeScales) are
+        // created in existing databases too. Tables that already exist are left alone.
+        System.out.println("Initializing database...");
         DatabaseInitializer.initialize();
 
         new LoginFrame();
