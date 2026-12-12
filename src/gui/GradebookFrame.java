@@ -21,6 +21,7 @@ import db.DatabaseManager;
 import models.Assignment;
 import models.Course;
 import models.Enrollment;
+import models.FinalGradeScale;
 import models.Grade;
 import models.Student;
 import utilities.FileLoader;
@@ -166,15 +167,17 @@ public class GradebookFrame extends BaseFrame {
         System.out.println(assignmentList);
         int n = studentList.size();
 
-        // +3 because all the assignments + Full Name + Final Grade and Notes
-        columns = new String[assignmentList.size() + 3];
+        // +4 because all the assignments + Full Name + Final Grade + Letter Grade and Notes
+        columns = new String[assignmentList.size() + 4];
         System.out.println(columns.length);
         for (int i = 0; i < columns.length; i++) {
 
             if (i == 0)
                 columns[i] = "Student Name";
-            else if (i == columns.length - 2)
+            else if (i == columns.length - 3)
                 columns[i] = "Final Grades";
+            else if (i == columns.length - 2)
+                columns[i] = "Letter Grade";
             else if (i == columns.length - 1)
                 columns[i] = "Notes";
             else {
@@ -190,7 +193,7 @@ public class GradebookFrame extends BaseFrame {
             for (int j = 0; j < columns.length; j++) {
                 if (j == 0)
                     data[i][j] = studentList.get(i).getFirstName() + " " + studentList.get(i).getLastName();
-                else if (j == columns.length - 2) {
+                else if (j == columns.length - 3 || j == columns.length - 2) {
 
                     System.out.println("Data Value for i and j " + i + " " + j + "data[i][j] = " + data[i][j]);
                     if (data[i][j] == null)
@@ -218,7 +221,7 @@ public class GradebookFrame extends BaseFrame {
 
         studentListMapper = new HashMap<>();
 
-        int col = assignmentList.size() + 3;
+        int col = assignmentList.size() + 4;
 
         for (int i = 0; i < studentList.size(); i++) {
             studentListMapper.put(studentList.get(i).getuNumber(), studentTable.getValueAt(i, col - 1));
@@ -230,13 +233,16 @@ public class GradebookFrame extends BaseFrame {
         List<Student> studentList = DatabaseManager.getAllStudents(course);
         List<Assignment> assignmentList = DatabaseManager.getAllAssignments(course);
         DefaultTableModel model =  (DefaultTableModel) studentTable.getModel();
+        // The course's letter grade scale (the standard scale if none is saved yet)
+        FinalGradeScale gradeScale = DatabaseManager.getGradeScale(course);
 
-        int columns = assignmentList.size() + 3;
+        int columns = assignmentList.size() + 4;
         for (int i = 0; i < studentList.size(); i++) {
-            System.out.println("Avg Grade for Student " + studentList.get(i).getFirstName() + " is "
-                    + GradeCalculator.getAverage(course, studentList.get(i)));
+            double average = GradeCalculator.getAverage(course, studentList.get(i));
+            System.out.println("Avg Grade for Student " + studentList.get(i).getFirstName() + " is " + average);
 
-            model.setValueAt(GradeCalculator.getAverage(course, studentList.get(i)), i, columns-2);
+            model.setValueAt(average, i, columns-3);
+            model.setValueAt(gradeScale.getLetterGrade(average), i, columns-2);
         }
 
         
