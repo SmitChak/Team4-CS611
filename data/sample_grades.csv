@@ -1,0 +1,81 @@
+firstName,lastName,UNumber,email,assignmentName,grades
+Alex,Morgan,10000001,alex.morgan@bu.edu,Legends: Legends of Valor,120.0/100.0
+Alex,Morgan,10000001,alex.morgan@bu.edu,Design Patterns,40.0/50.0
+Alex,Morgan,10000001,alex.morgan@bu.edu,Legends: Monsters and Heroes,85.0/100.0
+Alex,Morgan,10000001,alex.morgan@bu.edu,Midterm Practicum,40.0/40.0
+Alex,Morgan,10000001,alex.morgan@bu.edu,Game Infrastructure II Super Tic Tac Toe,111.0/100.0
+Alex,Morgan,10000001,alex.morgan@bu.edu,Game Infrastructure I TTT and other variants,93.0/100.0
+Alex,Morgan,10000001,alex.morgan@bu.edu,Tic-Tac-Toe-I,10.0/10.0
+Alex,Morgan,10000001,alex.morgan@bu.edu,Midterm Exam: Written,37.5/55.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Legends: Legends of Valor,92.0/100.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Design Patterns,45.0/50.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Legends: Monsters and Heroes,91.0/100.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Midterm Practicum,35.0/40.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Game Infrastructure II Super Tic Tac Toe,96.0/100.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Game Infrastructure I TTT and other variants,88.0/100.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Tic-Tac-Toe-I,9.0/10.0
+Jordan,Lee,10000002,jordan.lee@bu.edu,Midterm Exam: Written,44.0/55.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Legends: Legends of Valor,88.0/100.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Design Patterns,38.0/50.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Legends: Monsters and Heroes,78.0/100.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Midterm Practicum,32.0/40.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Game Infrastructure II Super Tic Tac Toe,87.0/100.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Game Infrastructure I TTT and other variants,95.0/100.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Tic-Tac-Toe-I,8.0/10.0
+Taylor,Brooks,10000003,taylor.brooks@bu.edu,Midterm Exam: Written,48.5/55.0
+Casey,Patel,10000004,casey.patel@bu.edu,Legends: Legends of Valor,76.0/100.0
+Casey,Patel,10000004,casey.patel@bu.edu,Design Patterns,42.0/50.0
+Casey,Patel,10000004,casey.patel@bu.edu,Legends: Monsters and Heroes,88.0/100.0
+Casey,Patel,10000004,casey.patel@bu.edu,Midterm Practicum,38.0/40.0
+Casey,Patel,10000004,casey.patel@bu.edu,Game Infrastructure II Super Tic Tac Toe,92.0/100.0
+Casey,Patel,10000004,casey.patel@bu.edu,Game Infrastructure I TTT and other variants,81.0/100.0
+Casey,Patel,10000004,casey.patel@bu.edu,Tic-Tac-Toe-I,10.0/10.0
+Casey,Patel,10000004,casey.patel@bu.edu,Midterm Exam: Written,39.0/55.0
+Riley,Chen,10000005,riley.chen@bu.edu,Legends: Legends of Valor,95.0/100.0
+Riley,Chen,10000005,riley.chen@bu.edu,Design Patterns,50.0/50.0
+Riley,Chen,10000005,riley.chen@bu.edu,Legends: Monsters and Heroes,96.0/100.0
+Riley,Chen,10000005,riley.chen@bu.edu,Midterm Practicum,36.0/40.0
+Riley,Chen,10000005,riley.chen@bu.edu,Game Infrastructure II Super Tic Tac Toe,100.0/100.0
+Riley,Chen,10000005,riley.chen@bu.edu,Game Infrastructure I TTT and other variants,90.0/100.0
+Riley,Chen,10000005,riley.chen@bu.edu,Tic-Tac-Toe-I,7.0/10.0
+Riley,Chen,10000005,riley.chen@bu.edu,Midterm Exam: Written,52.0/55.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Legends: Legends of Valor,83.0/100.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Design Patterns,31.0/50.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Legends: Monsters and Heroes,72.0/100.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Midterm Practicum,29.0/40.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Game Infrastructure II Super Tic Tac Toe,78.0/100.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Game Infrastructure I TTT and other variants,76.0/100.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Tic-Tac-Toe-I,9.0/10.0
+Morgan,Rivera,10000006,morgan.rivera@bu.edu,Midterm Exam: Written,35.5/55.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Legends: Legends of Valor,100.0/100.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Design Patterns,47.0/50.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Legends: Monsters and Heroes,83.0/100.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Midterm Practicum,34.0/40.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Game Infrastructure II Super Tic Tac Toe,89.0/100.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Game Infrastructure I TTT and other variants,99.0/100.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Tic-Tac-Toe-I,10.0/10.0
+Jamie,Carter,10000007,jamie.carter@bu.edu,Midterm Exam: Written,46.0/55.0
+Avery,Kim,10000008,avery.kim@bu.edu,Legends: Legends of Valor,67.0/100.0
+Avery,Kim,10000008,avery.kim@bu.edu,Design Patterns,35.0/50.0
+Avery,Kim,10000008,avery.kim@bu.edu,Legends: Monsters and Heroes,65.0/100.0
+Avery,Kim,10000008,avery.kim@bu.edu,Midterm Practicum,31.0/40.0
+Avery,Kim,10000008,avery.kim@bu.edu,Game Infrastructure II Super Tic Tac Toe,84.0/100.0
+Avery,Kim,10000008,avery.kim@bu.edu,Game Infrastructure I TTT and other variants,85.0/100.0
+Avery,Kim,10000008,avery.kim@bu.edu,Tic-Tac-Toe-I,8.0/10.0
+Avery,Kim,10000008,avery.kim@bu.edu,Midterm Exam: Written,41.5/55.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Legends: Legends of Valor,90.0/100.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Design Patterns,44.0/50.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Legends: Monsters and Heroes,94.0/100.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Midterm Practicum,39.0/40.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Game Infrastructure II Super Tic Tac Toe,97.0/100.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Game Infrastructure I TTT and other variants,92.0/100.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Tic-Tac-Toe-I,9.0/10.0
+Cameron,Diaz,10000009,cameron.diaz@bu.edu,Midterm Exam: Written,50.0/55.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Legends: Legends of Valor,81.0/100.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Design Patterns,39.0/50.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Legends: Monsters and Heroes,80.0/100.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Midterm Practicum,33.0/40.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Game Infrastructure II Super Tic Tac Toe,91.0/100.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Game Infrastructure I TTT and other variants,87.0/100.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Tic-Tac-Toe-I,6.0/10.0
+Quinn,Foster,10000010,quinn.foster@bu.edu,Midterm Exam: Written,43.0/55.0
