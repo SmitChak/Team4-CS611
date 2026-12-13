@@ -41,6 +41,7 @@ public class GradebookFrame extends BaseFrame {
     private JButton csvButton;
     private JButton calcGradeButton;
     private JButton saveNotesButton;
+    private JButton exportGradesButton;
 
     // Student and assignment information
     private List<Student> studentList;
@@ -122,7 +123,14 @@ public class GradebookFrame extends BaseFrame {
         footerActionPanel = createFooterPanel();
 
         saveNotesButton = createButton("Save Notes");
+        exportGradesButton = createButton("Export Grades");
         saveNotesButton.setEnabled(studentTable != null);
+        exportGradesButton.setEnabled(studentTable != null);
+
+        exportGradesButton.addActionListener(e ->{
+            
+        });
+
         saveNotesButton.addActionListener(e -> {
 
             if (studentTable.isEditing()) {
@@ -167,8 +175,9 @@ public class GradebookFrame extends BaseFrame {
 
             dispose();
         });
-        footerActionPanel.add(saveNotesButton, 0);
-        footerActionPanel.add(closeButton, 1);
+        footerActionPanel.add(exportGradesButton, 0);
+        footerActionPanel.add(saveNotesButton, 1);
+        footerActionPanel.add(closeButton, 2);
         add(footerActionPanel, BorderLayout.SOUTH);
     }
 

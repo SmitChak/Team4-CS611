@@ -11,6 +11,7 @@ import java.util.Map;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -25,6 +26,7 @@ public class StudentRosterFrame extends BaseFrame {
     private Course course;
 
     private JPanel footerActionPanel;
+    private JPanel rosterPanel;
 
     private List<Student> studentList;
     private List<Enrollment> studentEnrollmentsList;
@@ -33,18 +35,20 @@ public class StudentRosterFrame extends BaseFrame {
 
     private Student studentObj;
     private Enrollment enrollmentObj;
+    private DashboardFrame dashboardFrame;
 
     private JButton deleteStudentButton;
 
     private Object[][] data;
     private String[] columns;
 
-    StudentRosterFrame(Course course) {
+    StudentRosterFrame(Course course, DashboardFrame dashboardFrame) {
         super("Grading Assistant", 1000, 600);
         createHeader("Student Roster", course.getName() + " - " + course.getCourseNum(), true);
         this.course = course;
         studentList = DatabaseManager.getAllStudents(course);
         studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
+        this.dashboardFrame = dashboardFrame;
         initializeFrame();
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         displayFrame();
@@ -52,7 +56,7 @@ public class StudentRosterFrame extends BaseFrame {
 
     void initializeFrame() {
 
-        JPanel rosterPanel = new JPanel(new BorderLayout(0, 20));
+        rosterPanel = new JPanel(new BorderLayout(0, 20));
         footerActionPanel = createFooterPanel();
         deleteStudentButton = createButton("Withdraw Student");
         footerActionPanel.add(deleteStudentButton);
@@ -119,8 +123,7 @@ public class StudentRosterFrame extends BaseFrame {
                         }
                         deleteStudentButton.setEnabled(true);
                         deleteStudentButton.addActionListener(b -> {
-                            System.out.println("Button has been pressed!");
-                            System.out.println("Student Object : " + studentObj + " Enrollment Obj : " + enrollmentObj);
+                            deleteStudent();
                         });
                     }
                 }
@@ -160,5 +163,40 @@ public class StudentRosterFrame extends BaseFrame {
         footerActionPanel.setLayout(new FlowLayout(FlowLayout.RIGHT));
 
         return footerActionPanel;
+    }
+
+    private void deleteStudent() {
+        int result = DatabaseManager.deleteStudentFromCourse(enrollmentObj);
+
+        if (result < 0) {
+            JOptionPane.showMessageDialog(deleteStudentButton, "Student couldn't be removed.");
+        } else {
+            // If Save is successful give a small message
+            JOptionPane.showMessageDialog(
+                    deleteStudentButton,
+                    "Succesfully removed student " + studentObj.getFirstName() + ".");
+
+            // refresh the table
+            gradeBookPanelRefresh();
+        }
+    }
+
+    private void gradeBookPanelRefresh() {
+
+        remove(rosterPanel);
+        remove(footerActionPanel);
+
+        // Fetch updated data from DB
+        studentList = DatabaseManager.getAllStudents(course);
+        studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
+
+        studentObj = null;
+        enrollmentObj = null;
+
+        initializeFrame();
+
+        revalidate();
+        repaint();
+        dashboardFrame.revalidateDashboard();
     }
 }

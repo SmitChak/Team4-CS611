@@ -361,7 +361,7 @@ public class DashboardFrame extends BaseFrame {
 
     // Opens the available student Roster for this Course
     private void openRoster(Course course) {
-        new StudentRosterFrame(course);
+        new StudentRosterFrame(course, this);
     }
 
 }
