@@ -212,7 +212,6 @@ public class DashboardFrame extends BaseFrame {
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                System.out.println("Course " + courseName + " Has been clicked");
                 openCourse(course);
             }
         });
@@ -236,7 +235,6 @@ public class DashboardFrame extends BaseFrame {
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                System.out.println("Student has been clicked");
                 openRoster(course);
             }
         });
@@ -334,7 +332,6 @@ public class DashboardFrame extends BaseFrame {
     private void initializeListeners() {
         // Logic for Clicking Create Class Button
         actionButton.addActionListener(e -> {
-            System.out.println("New Course Created!");
             createCourse();
         });
     }
