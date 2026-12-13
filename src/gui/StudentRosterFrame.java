@@ -174,7 +174,7 @@ public class StudentRosterFrame extends BaseFrame {
             // If Save is successful give a small message
             JOptionPane.showMessageDialog(
                     deleteStudentButton,
-                    "Succesfully removed student " + studentObj.getFirstName() + ".");
+                    "Successfully removed student " + studentObj.getFirstName() + ".");
 
             // refresh the table
             gradeBookPanelRefresh();

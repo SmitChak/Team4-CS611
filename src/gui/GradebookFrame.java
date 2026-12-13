@@ -128,7 +128,7 @@ public class GradebookFrame extends BaseFrame {
         exportGradesButton.setEnabled(studentTable != null);
 
         exportGradesButton.addActionListener(e ->{
-            
+            exportGrades();
         });
 
         saveNotesButton.addActionListener(e -> {
@@ -351,6 +351,23 @@ public class GradebookFrame extends BaseFrame {
             studentTable.getColumnModel()
                     .getColumn(i)
                     .setPreferredWidth(width);
+        }
+    }
+
+    private void exportGrades()
+    {
+        int result = FileLoader.exportFinalGrades(course);
+
+        if (result < 0) {
+            JOptionPane.showMessageDialog(this, "Grades couldn't be exported successfully.");
+        } else {
+            // If Save is successful give a small message
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Grades exported successfully.");
+
+            // refresh the table
+            gradeBookPanelRefresh();
         }
     }
 }
