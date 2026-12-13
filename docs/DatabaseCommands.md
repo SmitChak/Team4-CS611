@@ -59,6 +59,9 @@
     - Returns: `Double`
 - Return the grade average: Grade.getPercentage()
     - Returns: `Double`
+- Export final grades for course: `FileLoader.exportFinalGrades(Course course)`
+    - Returns: `1` if success, else `-1`.
+    - File is located in `/output` directory.
 
 ## Grade Scale
 - Get a course's grade scale: `DatabaseManager.getGradeScale(Course course)`
