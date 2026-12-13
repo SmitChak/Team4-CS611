@@ -108,19 +108,6 @@ public class GradeDistributionChart extends JPanel {
         FontMetrics smallMetrics = g.getFontMetrics();
         boolean hasCurve = distribution.getStandardDeviation() > 0;
 
-        // Legend for the curve on the right of the title row (the bars and average are labeled directly)
-        if (hasCurve) {
-            String legend = "bell curve";
-            int legendX = width - smallMetrics.stringWidth(legend);
-            int legendY = titleMetrics.getAscent();
-            g.setColor(SECONDARY_INK);
-            g.drawString(legend, legendX, legendY);
-            g.setColor(PRIMARY_INK);
-            g.setStroke(new BasicStroke(2f));
-            int swatchY = legendY - smallMetrics.getAscent() / 2 + 1;
-            g.draw(new Line2D.Double(legendX - 20, swatchY, legendX - 5, swatchY));
-        }
-
         // Plot area: room above for the average label, below for the axis labels
         int labelHalf = smallMetrics.stringWidth("100%") / 2;
         int plotLeft = smallMetrics.stringWidth("50") / 2 + 1;
