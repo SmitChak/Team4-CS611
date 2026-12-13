@@ -1,7 +1,10 @@
 package utilities;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.*;
 
 import models.*;
@@ -25,6 +28,45 @@ public class FileLoader {
             enrolledStudents.add(student.getuNumber());
         }
         return students;
+    }
+
+    /**
+     * Export final grades into a csv.
+     * @param course            The course files to be exported.
+     * @return                  1 if successfully exported, else -1.
+     */
+    public static int exportFinalGrades(Course course) {
+        List<Student> students = DatabaseManager.getAllStudents(course);
+        FinalGradeScale gradeScale = DatabaseManager.getGradeScale(course);
+
+        // Create a new directory for all export files if not already created.
+        File directory = new File("output");
+        if (!directory.exists()) {
+            directory.mkdirs();
+        }
+
+        String filePath = "output/" + course.getName() + ".csv";
+        try (PrintWriter writer = new PrintWriter(
+            new FileWriter(filePath))) {
+                writer.println("firstName,lastName,UNumber,email,finalGrade,letterGrade");
+                for (Student student : students) {
+                    double avg = GradeCalculator.getAverage(course, student);
+                    String letterGrade = gradeScale.getLetterGrade(avg);
+
+                    writer.println(
+                        student.getFirstName() + "," +
+                        student.getLastName()  + "," +
+                        student.getuNumber() + "," +
+                        student.getEmail()  + "," +
+                        avg  + "," +
+                        letterGrade
+                    );
+                }
+                return 1;
+        } catch(IOException e) {
+            e.printStackTrace();
+            return -1;
+        }
     }
 
     /**
