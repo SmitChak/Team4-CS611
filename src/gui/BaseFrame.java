@@ -24,7 +24,6 @@ import javax.swing.JLabel;
 public abstract class BaseFrame extends JFrame {
 
     private JPanel headerPanel;
-    private JPanel contentPanel;
     private JButton logOut;
     private JPanel logOutPanel;
     private String title;
@@ -40,7 +39,6 @@ public abstract class BaseFrame extends JFrame {
 
         // Intialises the header and content Panel
         headerPanel = new JPanel();
-        contentPanel = new JPanel();
 
         // Initialises the Frame
         intializeFrame();
@@ -53,10 +51,10 @@ public abstract class BaseFrame extends JFrame {
         setTitle(title);
 
         // Set the Dimension of the content window
-        setSize(width, height);
+        // setSize(width, height);
 
-        // Set the default close operation of the window to EXIT_ON_CLOSE
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // Set the default close operation of the window to DISPOSE on close
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         // Set Window location to the center of the screen
         setLocationRelativeTo(null);
@@ -69,7 +67,7 @@ public abstract class BaseFrame extends JFrame {
         // Set Resize to False - Since we do not support Auto Scaling properly at this
         // point
         setResizable(false);
-        setMinimumSize(new Dimension(width, height));
+        // setMinimumSize(new Dimension(width, height));
 
         // Set Default Frame Layout
         setLayout(new BorderLayout());
@@ -77,24 +75,30 @@ public abstract class BaseFrame extends JFrame {
     }
 
     void displayFrame() {
-        pack();
+        Rectangle screenBounds = GraphicsEnvironment
+                .getLocalGraphicsEnvironment()
+                .getMaximumWindowBounds();
+
+        setSize(
+                Math.min(width, screenBounds.width),
+                Math.min(height, screenBounds.height));
+
         setLocationRelativeTo(null);
         setVisible(true);
     }
-    
-    //Returns haderPanel
-    JPanel getHeaderPanel()
-    {
+
+    // Returns haderPanel
+    protected JPanel getHeaderPanel() {
         return headerPanel;
     }
 
-    //Returns Logout Panel
-    JPanel getLogoutPanel(){
+    // Returns Logout Panel
+    JPanel getLogoutPanel() {
         return logOutPanel;
     }
 
     // Creates a common Header
-    void createHeader(String title, String subtitle, boolean isLoginPage) {
+    protected void createHeader(String title, String subtitle, boolean hideLogout) {
         // Import the BU Icon
 
         ImageIcon rawIcon = new ImageIcon(
@@ -116,7 +120,7 @@ public abstract class BaseFrame extends JFrame {
         headerPanel.add(logoLabel, BorderLayout.WEST);
 
         // If it is a Login Page then dont add the Logout Button else add it
-        if (!isLoginPage) {
+        if (!hideLogout) {
             logOutPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
             logOutPanel.setOpaque(false);
             logOut = createButton("Log Out");
@@ -162,13 +166,18 @@ public abstract class BaseFrame extends JFrame {
     }
 
     // Create a consistently styled button.
-    JButton createButton(String text) {
+    protected JButton createButton(String text) {
         JButton button = new JButton(text);
+
+        int width = Math.max(120, button.getPreferredSize().width);
+
+        button.setPreferredSize(new Dimension(width, 35));
+
         return button;
     }
 
     // Create consistently styled text labels.
-    JLabel createLabel(String text) {
+    protected JLabel createLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
 
@@ -176,7 +185,7 @@ public abstract class BaseFrame extends JFrame {
     }
 
     // Create consistently styled text labels & provide custom fonts.
-    JLabel createLabel(String text, Font font) {
+    protected JLabel createLabel(String text, Font font) {
         JLabel label = new JLabel(text);
         label.setFont(font);
 
@@ -184,20 +193,20 @@ public abstract class BaseFrame extends JFrame {
     }
 
     // Create a reusable styled text input field.
-    JTextField createdTextField() {
+    protected JTextField createdTextField() {
         JTextField textField = new JTextField();
         return textField;
     }
 
-    //Custom Input Text Method with Background Color
-    JTextField createdTextField(Color color) {
+    // Custom Input Text Method with Background Color
+    protected JTextField createdTextField(Color color) {
         JTextField textField = new JTextField();
         textField.setBackground(color);
         return textField;
     }
 
     // Create an input field that masks sensitive text.
-    JPasswordField creatPasswordField() {
+    protected JPasswordField creatPasswordField() {
         JPasswordField passwordField = new JPasswordField();
         return passwordField;
     }
@@ -205,14 +214,14 @@ public abstract class BaseFrame extends JFrame {
     // Display feedback to the instructor. Eg: Invalid Login Credential / Class
     // Created Succesfully !
     // Will Check this later (TODO)
-    JLabel showMessages(String message) {
+    protected JLabel showMessages(String message) {
         JLabel feedbackMessage = new JLabel(message);
 
         feedbackMessage.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 16));
         return feedbackMessage;
     }
 
-    JLabel setErrorMessage(String message) {
+    protected JLabel setErrorMessage(String message) {
         JLabel msg;
         msg = showMessages(message);
         msg.setForeground(Color.RED);
@@ -222,7 +231,7 @@ public abstract class BaseFrame extends JFrame {
         return msg;
     }
 
-    JLabel setOKMessage(String message) {
+    protected JLabel setOKMessage(String message) {
         JLabel msg;
         msg = showMessages(message);
         msg.setForeground(Color.GREEN);
@@ -232,16 +241,15 @@ public abstract class BaseFrame extends JFrame {
         return msg;
     }
 
-    JTable createJTable(Object[][] data, String[] columns, int editableColumn)
-    {
+    protected JTable createJTable(Object[][] data, String[] columns, int editableColumn) {
         DefaultTableModel model = new DefaultTableModel(data, columns) {
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    // Only column index 3 is editable; all others behave like read-only JLabels
-                    return column == editableColumn;
-                }
-            };
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                // Only column index 3 is editable; all others behave like read-only JLabels
+                return column == editableColumn;
+            }
+        };
 
-            return new JTable(model);
+        return new JTable(model);
     }
 }

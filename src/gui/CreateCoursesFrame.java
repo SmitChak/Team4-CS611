@@ -16,40 +16,39 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
+import java.time.format.DateTimeParseException;
 
 public class CreateCoursesFrame extends BaseFrame {
 
-    private DashboardFrame dashboardFrame;
+    private final DashboardFrame dashboardFrame;
 
-    JTextField courseName;
-    JTextField courseCode;
+    private JTextField courseName;
+    private JTextField courseCode;
 
     private JButton createCourseBtn;
     private JButton cancelCourseBtn;
     private JButton updateCourseBtn;
 
-    JTextField courseNote;
+    private JTextArea courseNote;
 
     // Below 2 to be changed to Date type later
-    JFormattedTextField courseStartDate;
-    JFormattedTextField courseEndDate;
+    private JFormattedTextField courseStartDate;
+    private JFormattedTextField courseEndDate;
 
-    LocalDate startDate;
-    LocalDate endDate;
+    private LocalDate startDate;
+    private LocalDate endDate;
 
-    private boolean isUpdate;
-    private Course course;
+    private final boolean isUpdate;
+    private final Course course;
 
     CreateCoursesFrame(boolean isUpdate, Course course, DashboardFrame dashboardFrame) {
-        super("Grading Assistant", 750, 700);
+        super("Grading Assistant", 750, 650);
 
         this.dashboardFrame = dashboardFrame;
         this.isUpdate = isUpdate;
 
         // In case of Update scenario we will pass the Course Object
-        if (course != null) {
-            this.course = course;
-        }
+        this.course = course;
 
         if (!isUpdate)
             createHeader("Add New Course", "", true);
@@ -58,7 +57,7 @@ public class CreateCoursesFrame extends BaseFrame {
         initializeCreateCourseForm();
     }
 
-    void initializeCreateCourseForm() {
+    private void initializeCreateCourseForm() {
 
         JPanel classDetailsPanel = createDetailsPanel();
         classDetailsPanel.setPreferredSize(new Dimension(570, 460));
@@ -67,6 +66,9 @@ public class CreateCoursesFrame extends BaseFrame {
         JLabel detailHeaderLabel = createLabel("Class Details", new Font(Font.SANS_SERIF, Font.PLAIN, 18));
         JLabel detailSubHeaderLabel = createLabel("Define the course code, title and academic term dates",
                 new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+
+        detailHeaderLabel.setAlignmentX(CENTER_ALIGNMENT);
+        detailSubHeaderLabel.setAlignmentX(CENTER_ALIGNMENT);
 
         classDetailsPanel.add(Box.createVerticalStrut(20));
         classDetailsPanel.add(detailHeaderLabel);
@@ -116,8 +118,8 @@ public class CreateCoursesFrame extends BaseFrame {
         classInfoPanel.add(courseCode);
 
         JPanel dateInfoPanel = createDateInfoPanel();
-        JLabel courseStartDateLabel = createLabel("Start Date", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        JLabel courseEndDateLabel = createLabel("End Date", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+        JLabel courseStartDateLabel = createLabel("Start Date (DD-MM-YYYY)", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
+        JLabel courseEndDateLabel = createLabel("End Date (DD-MM-YYYY)", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
         dateFormat.setLenient(false);
@@ -140,6 +142,12 @@ public class CreateCoursesFrame extends BaseFrame {
                 course != null
                         ? course.getEndDate().format(formatter)
                         : "");
+
+        courseStartDate.setFocusLostBehavior(
+                JFormattedTextField.PERSIST);
+
+        courseEndDate.setFocusLostBehavior(
+                JFormattedTextField.PERSIST);
 
         courseStartDate.setBackground(Color.decode("#D9D9D9"));
         courseEndDate.setBackground(Color.decode("#D9D9D9"));
@@ -166,7 +174,11 @@ public class CreateCoursesFrame extends BaseFrame {
         JPanel notesPanel = createNotesPanel();
         notesPanel.setOpaque(false);
         JLabel notesLabel = createLabel("Course Notes", new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-        courseNote = createdTextField(Color.decode("#D9D9D9"));
+        courseNote = new JTextArea(4, 30);
+
+        courseNote.setLineWrap(true);
+        courseNote.setWrapStyleWord(true);
+        courseNote.setBackground(Color.decode("#D9D9D9"));
 
         // If this is an Update Operation then we shall Fill the Text Field with the
         // Course Notes
@@ -175,14 +187,17 @@ public class CreateCoursesFrame extends BaseFrame {
                         ? course.getNotes()
                         : "");
 
-        courseNote.setPreferredSize(new Dimension(460, 70));
-        courseNote.setMaximumSize(new Dimension(460, 70));
-
         courseNote.setAlignmentX(CENTER_ALIGNMENT);
         notesLabel.setAlignmentX(CENTER_ALIGNMENT);
 
+        JScrollPane notesScrollPane = new JScrollPane(courseNote);
+
+        notesScrollPane.setPreferredSize(
+                new Dimension(460, 80));
+
+        notesScrollPane.setAlignmentX(CENTER_ALIGNMENT);
         notesPanel.add(notesLabel);
-        notesPanel.add(courseNote);
+        notesPanel.add(notesScrollPane);
 
         JPanel wrapper = new JPanel(
                 new FlowLayout(FlowLayout.CENTER, 0, 30));
@@ -192,34 +207,31 @@ public class CreateCoursesFrame extends BaseFrame {
         classDetailsPanel.add(inputPanel);
         classDetailsPanel.add(wrapper);
 
+        JPanel formActionPanel = createActionPanel();
+
         // If isUpdate is false then we will create Class, else we will create the
         // Update Button
         if (isUpdate == false) {
             createCourseBtn = createButton("Create Course");
-            createCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
-            classDetailsPanel.add(createCourseBtn);
+            formActionPanel.add(createCourseBtn);
             createCourseBtn.addActionListener(e -> {
-                System.out.println(
-                        "New Course " + courseName.getText() + " - " + courseCode.getText() + " is created and saved");
                 createCourse();
             });
         } else {
             updateCourseBtn = createButton("Update Course");
-            updateCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
-            classDetailsPanel.add(updateCourseBtn);
+            formActionPanel.add(updateCourseBtn);
             updateCourseBtn.addActionListener(e -> {
                 updateCourse();
             });
         }
 
         cancelCourseBtn = createButton("Cancel");
-        cancelCourseBtn.setAlignmentX(RIGHT_ALIGNMENT);
-        classDetailsPanel.add(cancelCourseBtn);
+        formActionPanel.add(cancelCourseBtn);
         // If Cancel Button is pressed just close the current Frame.
         cancelCourseBtn.addActionListener(e -> {
             dispose();
         });
-
+        classDetailsPanel.add(formActionPanel);
         inputPanel.setOpaque(false);
         classInfoPanel.setOpaque(false);
         dateInfoPanel.setOpaque(false);
@@ -233,35 +245,35 @@ public class CreateCoursesFrame extends BaseFrame {
         displayFrame();
     }
 
-    JPanel createDetailsPanel() {
+    private JPanel createDetailsPanel() {
         JPanel detailsPanel = new JPanel();
         detailsPanel.setLayout(new BoxLayout(detailsPanel, BoxLayout.Y_AXIS));
 
         return detailsPanel;
     }
 
-    JPanel createInputPanel() {
+    private JPanel createInputPanel() {
         JPanel inputPanel = new JPanel();
         inputPanel.setLayout(new GridLayout(1, 2));
 
         return inputPanel;
     }
 
-    JPanel createClassInfoPanel() {
+    private JPanel createClassInfoPanel() {
         JPanel classInfoPanel = new JPanel();
         classInfoPanel.setLayout(new BoxLayout(classInfoPanel, BoxLayout.Y_AXIS));
 
         return classInfoPanel;
     }
 
-    JPanel createDateInfoPanel() {
+    private JPanel createDateInfoPanel() {
         JPanel dateInfoPanel = new JPanel();
         dateInfoPanel.setLayout(new BoxLayout(dateInfoPanel, BoxLayout.Y_AXIS));
 
         return dateInfoPanel;
     }
 
-    JPanel createNotesPanel() {
+    private JPanel createNotesPanel() {
         JPanel notesPanel = new JPanel();
 
         notesPanel.setLayout(new BoxLayout(notesPanel, BoxLayout.Y_AXIS));
@@ -269,26 +281,67 @@ public class CreateCoursesFrame extends BaseFrame {
         return notesPanel;
     }
 
-    // JPanel createSemesterPanel(){
+    private JPanel createActionPanel() {
+        JPanel panel = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 10, 10));
 
-    // }
+        panel.setOpaque(false);
+        panel.setAlignmentX(CENTER_ALIGNMENT);
 
-    // JPanel createDatePanel(){
-
-    // }
-
-    // JPanel createActionPanel(){
-
-    // }
-
-    void initializeListeners() {
+        return panel;
     }
 
-    void validateInput() {
+    private boolean validateInput() {
 
+        if (courseName.getText().trim().isEmpty()) {
+            showValidationError("Course name is required.");
+            return false;
+        }
+
+        if (courseCode.getText().trim().isEmpty()) {
+            showValidationError("Course code is required.");
+            return false;
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                .withResolverStyle(ResolverStyle.STRICT);
+
+        try {
+            startDate = LocalDate.parse(
+                    courseStartDate.getText().trim(), formatter);
+
+            endDate = LocalDate.parse(
+                    courseEndDate.getText().trim(), formatter);
+
+        } catch (DateTimeParseException e) {
+            showValidationError(
+                    "Enter valid dates in DD-MM-YYYY format.");
+            return false;
+        }
+
+        if (endDate.isBefore(startDate)) {
+            showValidationError(
+                    "End date cannot be before start date.");
+            return false;
+        }
+
+        return true;
     }
 
-    void createCourse() {
+    private void showValidationError(String message) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                "Invalid Course Details",
+                JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void createCourse() {
+
+        if (!validateInput()) {
+            return;
+        }
 
         // Format the Dates into Local Date Format to be used by the Course Class for
         // initialisation
@@ -301,12 +354,22 @@ public class CreateCoursesFrame extends BaseFrame {
 
         Course course = new Course(courseName.getText(), courseCode.getText(), startDate, endDate,
                 courseNote.getText());
-        DatabaseManager.saveCourse(course);
-        dashboardFrame.revalidateDashboard();
-        dispose();
+        int result = DatabaseManager.saveCourse(course);
+        if (result > 0) {
+            dashboardFrame.revalidateDashboard();
+            dispose();
+        } else {
+            showValidationError(
+                    "Unable to create the course. Please try again.");
+        }
+
     }
 
-    void updateCourse() {
+    private void updateCourse() {
+
+        if (!validateInput()) {
+            return;
+        }
 
         // Format the Dates into Local Date Format to be used by the Course Class for
         // initialisation
@@ -330,12 +393,9 @@ public class CreateCoursesFrame extends BaseFrame {
             dashboardFrame.revalidateDashboard();
             dispose();
         } else {
-            System.out.println("Update failed for course : " + course.getName());
+            showValidationError(
+                    "Unable to update the course. Please try again.");
         }
-
-    }
-
-    void cancelCourseCreation() {
 
     }
 

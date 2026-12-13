@@ -5,6 +5,7 @@ import java.awt.FlowLayout;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
@@ -24,21 +25,20 @@ import java.awt.Dimension;
 
 public class LoginFrame extends BaseFrame {
 
-    JButton loginButton;
-    JTextField usernameTextField;
-    JPasswordField passwordField;
-    JPanel loginPanel;
+    private JButton loginButton;
+    private JTextField usernameTextField;
+    private JPasswordField passwordField;
+    private JPanel loginPanel;
 
-    Instructor instructor;
+    private Instructor instructor;
 
-    JLabel msg;
-    JLabel okmsg;
-
-    static int loginCounter = 0;
+    private JLabel msg;
+    private JLabel okmsg;
 
     // Constructor that calls the superclass constructor
     public LoginFrame() {
         super("Grading Assistant", 500, 433);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         instructor = new Instructor();
         initializeLoginForm();
     }
@@ -55,6 +55,9 @@ public class LoginFrame extends BaseFrame {
         // Create Username & Password Labels
         JLabel username = super.createLabel("Username");
         JLabel password = super.createLabel("Password");
+
+        username.setPreferredSize(new Dimension(105, 30));
+        password.setPreferredSize(new Dimension(105, 30));
 
         // Create Username & Password Panels
         JPanel usernamePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -84,6 +87,8 @@ public class LoginFrame extends BaseFrame {
         loginButton = super.createButton("Log In");
 
         loginButton.setAlignmentX(CENTER_ALIGNMENT);
+        getRootPane().setDefaultButton(loginButton);
+
         loginPanel.add(loginButton);
 
         // Set Default msg then change it with .setText
@@ -94,10 +99,8 @@ public class LoginFrame extends BaseFrame {
         loginPanel.add(okmsg);
 
         super.add(loginPanel, BorderLayout.CENTER);
-
-        displayFrame();
-
         initializeListeners();
+        displayFrame();
     }
 
     // Registers button event listeners
@@ -119,7 +122,6 @@ public class LoginFrame extends BaseFrame {
 
         if (username.trim().isEmpty() || password.isEmpty()) {
             msg.setText("Username & Password are mandatory fields!");
-            loginPanel.add(msg);
             msg.setVisible(true);
         } else if (instructor.authenticateUser(username, password)) {
             okmsg.setText("Login Successful!");
@@ -129,8 +131,11 @@ public class LoginFrame extends BaseFrame {
 
         } else {
 
-            msg.setText("Login Failed!");
+            msg.setText("Invalid username or password.");
             msg.setVisible(true);
+
+            passwordField.setText("");
+            passwordField.requestFocusInWindow();
         }
 
         loginPanel.revalidate();

@@ -36,63 +36,85 @@ public class StudentRosterFrame extends BaseFrame {
     }
 
     void initializeFrame() {
+
         JPanel rosterPanel = new JPanel(new BorderLayout(0, 20));
-        JPanel studentInfoPanel = new JPanel();
-        studentInfoPanel.setLayout(new BoxLayout(studentInfoPanel, BoxLayout.Y_AXIS));
 
-        JLabel rosterHeader = createLabel("Enrolled Students");
-        JLabel rosterSubHeader = createLabel("Total Students: " + studentList.size(), new Font(Font.SANS_SERIF, Font.PLAIN, 16));
+        if (studentList.isEmpty()) {
 
-        studentInfoPanel.add(rosterHeader);
-        studentInfoPanel.add(rosterSubHeader);
+            // JPanel studentInfoPanel = new JPanel();
+            // studentInfoPanel.setLayout(new BoxLayout(studentInfoPanel, BoxLayout.Y_AXIS));
 
-        rosterPanel.add(studentInfoPanel, BorderLayout.NORTH);
+            // JLabel rosterHeader = createLabel("Enrolled Students");
+            // JLabel rosterSubHeader = createLabel("Total Students: " + studentList.size(),
+            //         new Font(Font.SANS_SERIF, Font.PLAIN, 16));
 
-        JTable studentTable = createTableView();
+            // studentInfoPanel.add(rosterHeader);
+            // studentInfoPanel.add(rosterSubHeader);
 
-        studentTable.setRowHeight(40);
+            // rosterPanel.add(studentInfoPanel, BorderLayout.NORTH);
 
-        // 1. Change the font of the table cells
-        Font cellFont = new Font("SansSerif", Font.PLAIN, 14);
-        studentTable.setFont(cellFont);
+            JLabel emptyLabel = createLabel(
+                    "No students enrolled in this course.");
 
-        // 2. Adjust row height so larger text doesn't get clipped
-        studentTable.setRowHeight(24);
+            emptyLabel.setHorizontalAlignment(JLabel.CENTER);
 
-        // 3. Change the font of the table header
-        Font headerFont = new Font("SansSerif", Font.BOLD, 15);
-        studentTable.getTableHeader().setFont(headerFont);
+            rosterPanel.add(emptyLabel, BorderLayout.CENTER);
 
-        JScrollPane scrollPane = new JScrollPane(studentTable);
+        } else {
+            JPanel studentInfoPanel = new JPanel();
+            studentInfoPanel.setLayout(new BoxLayout(studentInfoPanel, BoxLayout.Y_AXIS));
 
-        rosterPanel.add(scrollPane, BorderLayout.CENTER);
+            JLabel rosterHeader = createLabel("Enrolled Students");
+            JLabel rosterSubHeader = createLabel("Total Students: " + studentList.size(),
+                    new Font(Font.SANS_SERIF, Font.PLAIN, 16));
 
+            studentInfoPanel.add(rosterHeader);
+            studentInfoPanel.add(rosterSubHeader);
+
+            rosterPanel.add(studentInfoPanel, BorderLayout.NORTH);
+
+            JTable studentTable = createTableView();
+
+            studentTable.setRowHeight(40);
+
+            // 1. Change the font of the table cells
+            Font cellFont = new Font("SansSerif", Font.PLAIN, 14);
+            studentTable.setFont(cellFont);
+
+            // 2. Adjust row height so larger text doesn't get clipped
+            studentTable.setRowHeight(24);
+
+            // 3. Change the font of the table header
+            Font headerFont = new Font("SansSerif", Font.BOLD, 15);
+            studentTable.getTableHeader().setFont(headerFont);
+
+            JScrollPane scrollPane = new JScrollPane(studentTable);
+
+            rosterPanel.add(scrollPane, BorderLayout.CENTER);
+        }
         add(rosterPanel);
+
     }
 
     JTable createTableView() {
 
-        
         columns = new String[] { "U-Number", "First Name", "Last Name", "Email", "Notes" };
         data = new Object[studentList.size()][columns.length];
         studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
 
         for (int i = 0; i < studentList.size(); i++) {
-            System.out.println(studentList.get(i).getuNumber());
             data[i][0] = studentList.get(i).getuNumber();
             data[i][1] = studentList.get(i).getFirstName();
             data[i][2] = studentList.get(i).getLastName();
             data[i][3] = studentList.get(i).getEmail();
-            for(Enrollment enrollment : studentEnrollmentsList)
-            {
-                if(enrollment.getStudent().getuNumber().equals(studentList.get(i).getuNumber()))
-                {
+            for (Enrollment enrollment : studentEnrollmentsList) {
+                if (enrollment.getStudent().getuNumber().equals(studentList.get(i).getuNumber())) {
                     data[i][4] = enrollment.getNotes();
                 }
             }
-            
+
         }
-        JTable studentTable = createJTable(data, columns, 4);
+        JTable studentTable = createJTable(data, columns, -1);
         return studentTable;
     }
 }
