@@ -1,10 +1,15 @@
 package gui;
 
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -19,8 +24,17 @@ public class StudentRosterFrame extends BaseFrame {
 
     private Course course;
 
+    private JPanel footerActionPanel;
+
     private List<Student> studentList;
     private List<Enrollment> studentEnrollmentsList;
+
+    // private Map<Student, Enrollment> studentEnrollmentMapper;
+
+    private Student studentObj;
+    private Enrollment enrollmentObj;
+
+    private JButton deleteStudentButton;
 
     private Object[][] data;
     private String[] columns;
@@ -30,6 +44,7 @@ public class StudentRosterFrame extends BaseFrame {
         createHeader("Student Roster", course.getName() + " - " + course.getCourseNum(), true);
         this.course = course;
         studentList = DatabaseManager.getAllStudents(course);
+        studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
         initializeFrame();
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         displayFrame();
@@ -38,20 +53,12 @@ public class StudentRosterFrame extends BaseFrame {
     void initializeFrame() {
 
         JPanel rosterPanel = new JPanel(new BorderLayout(0, 20));
+        footerActionPanel = createFooterPanel();
+        deleteStudentButton = createButton("Withdraw Student");
+        footerActionPanel.add(deleteStudentButton);
+        deleteStudentButton.setEnabled(false);
 
         if (studentList.isEmpty()) {
-
-            // JPanel studentInfoPanel = new JPanel();
-            // studentInfoPanel.setLayout(new BoxLayout(studentInfoPanel, BoxLayout.Y_AXIS));
-
-            // JLabel rosterHeader = createLabel("Enrolled Students");
-            // JLabel rosterSubHeader = createLabel("Total Students: " + studentList.size(),
-            //         new Font(Font.SANS_SERIF, Font.PLAIN, 16));
-
-            // studentInfoPanel.add(rosterHeader);
-            // studentInfoPanel.add(rosterSubHeader);
-
-            // rosterPanel.add(studentInfoPanel, BorderLayout.NORTH);
 
             JLabel emptyLabel = createLabel(
                     "No students enrolled in this course.");
@@ -59,9 +66,9 @@ public class StudentRosterFrame extends BaseFrame {
             emptyLabel.setHorizontalAlignment(JLabel.CENTER);
 
             rosterPanel.add(emptyLabel, BorderLayout.CENTER);
-
         } else {
             JPanel studentInfoPanel = new JPanel();
+
             studentInfoPanel.setLayout(new BoxLayout(studentInfoPanel, BoxLayout.Y_AXIS));
 
             JLabel rosterHeader = createLabel("Enrolled Students");
@@ -88,19 +95,49 @@ public class StudentRosterFrame extends BaseFrame {
             Font headerFont = new Font("SansSerif", Font.BOLD, 15);
             studentTable.getTableHeader().setFont(headerFont);
 
+            // Get the Row Details of the selected Row:
+            studentTable.addMouseListener(new MouseAdapter() {
+
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    int viewRow = studentTable.rowAtPoint(e.getPoint());
+
+                    if (viewRow != -1) {
+                        Object value = studentTable.getModel().getValueAt(viewRow, 0);
+                        System.out.println("Value : " + value);
+                        for (Student student : studentList) {
+                            System.out.println("Student List uNum : " + student.getuNumber());
+                            if (student.getuNumber() == value) {
+                                for (Enrollment enrollment : studentEnrollmentsList) {
+                                    if (enrollment.getStudent().getStudentId() == student.getStudentId()) {
+                                        studentObj = student;
+                                        enrollmentObj = enrollment;
+                                    }
+                                }
+                            }
+
+                        }
+                        deleteStudentButton.setEnabled(true);
+                        deleteStudentButton.addActionListener(b -> {
+                            System.out.println("Button has been pressed!");
+                            System.out.println("Student Object : " + studentObj + " Enrollment Obj : " + enrollmentObj);
+                        });
+                    }
+                }
+            });
+
             JScrollPane scrollPane = new JScrollPane(studentTable);
 
             rosterPanel.add(scrollPane, BorderLayout.CENTER);
         }
         add(rosterPanel);
-
+        add(footerActionPanel, BorderLayout.SOUTH);
     }
 
     JTable createTableView() {
 
         columns = new String[] { "U-Number", "First Name", "Last Name", "Email", "Notes" };
         data = new Object[studentList.size()][columns.length];
-        studentEnrollmentsList = DatabaseManager.getAllEnrollments(course);
 
         for (int i = 0; i < studentList.size(); i++) {
             data[i][0] = studentList.get(i).getuNumber();
@@ -116,5 +153,12 @@ public class StudentRosterFrame extends BaseFrame {
         }
         JTable studentTable = createJTable(data, columns, -1);
         return studentTable;
+    }
+
+    private JPanel createFooterPanel() {
+        footerActionPanel = new JPanel();
+        footerActionPanel.setLayout(new FlowLayout(FlowLayout.RIGHT));
+
+        return footerActionPanel;
     }
 }
