@@ -26,6 +26,10 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
+if [ -d "src/icons" ]; then
+    cp -R src/icons bin/
+fi  
+
 echo ""
 echo "Starting application..."
 

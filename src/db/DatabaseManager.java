@@ -446,6 +446,27 @@ public class DatabaseManager {
         return firstOrNull(results);
     }
 
+    /**
+     * Delete student from a course.
+     * @param enrollment           The student in course to be delated.
+     * @return                     -1 if Fails. 
+     */
+    public static int deleteStudentFromCourse(Enrollment enrollment) {
+        String deleteGradeSql =
+            "DELETE FROM Grades " +
+            "WHERE student_id = ? " +
+            "AND assignment_id IN (" +
+            "SELECT assignment_id FROM Assignments WHERE course_id = ?)";
+        
+        if (executeUpdate(deleteGradeSql, enrollment.getStudent().getStudentId(), enrollment.getCourse().getCourseId()) < 0) {
+            System.out.println("Delete student " + enrollment.getStudent().getuNumber() + " failed.");
+            return -1;
+        }
+
+        String sql = "DELETE FROM Enrollments WHERE student_id = ? AND course_id = ?";
+        return executeUpdate(sql, enrollment.getStudent().getStudentId(), enrollment.getCourse().getCourseId());
+    }
+
 
     // ==========================================
     // ASSIGNMENT METHODS
