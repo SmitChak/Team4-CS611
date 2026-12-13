@@ -2,13 +2,21 @@
 
 This document describes the design of the Grading System following the team's UML class diagram. It explains what each class is for, how the classes relate to each other, and how the professor moves between screens. You can find these features in [DesignRequirements.md](DesignRequirements.md).
 
-## UML Class Diagram
 
-![UML class diagram of the Grading System](uml-class-diagram.png)
+## Table of Context
+* [UML Class Diagram](#uml-class-diagram)
+* [Overview](#overview)
+* [Design Choices](#design-choices)
+    * [Design Patterns](#design-patterns)
+* [Classes](#classes)
+* [Relationships](#relationships)
+* [Screen Flow](#screen-flow)
+
+## [UML Class Diagram](#uml-class-diagram)
 
 The editable diagram is in [draw.io](https://app.diagrams.net/#G15ATICvKFFo5dZmIzSZLSO5TXoMZh4DR4).
 
-## Overview
+## [Overview](#overview)
 
 The Grading System is a desktop application for a single professor. Its classes fall into three groups:
 
@@ -18,7 +26,53 @@ The Grading System is a desktop application for a single professor. Its classes 
 
 `Course` is at the center of the design. Each course holds its students, assignments, grades, and letter-grade scale. The course screens display and edit a course, and the data classes load and save its contents.
 
-## Classes
+
+## [Design Choices](#design-choices)
+### Encapsulation
+- Encapsulation is used by protecting different class fields, and allowing access of object fields through getters and setters.
+- For example, `Student` has a `firstName`, `lastName`, `UNumber`, and `email`. Other classes can only access student through methods instead of directly accessing these field.s
+- This protects the internal state of the objects and allows validation to be performed before a field is updated.
+
+### Abstraction
+- Abstraction is achieved through by hiding implementation details and exposing functionality that other applications need. This seperation is done throughout our `gui` interface, data objects and database.
+- For example, the `DatabaseManager` class provides methods like `saveEnrollment()` and `getAllStudents()`. The GUI and application can then use these methods without needing to understand SQL statements or database connection.
+- Similarly, the `FileLoader` class handles CSV inport and export. Other classes can request information for inport/export without having to manage the underlying file reading functionality. This reduces complexity and keeps the application functionalities seperate.
+
+### Inheritance
+- Inheritance is used in the GUI portion of the application.
+- For example, classes such as `DashboardFrame`, `CreateCourseFrame`, and `AssignmentFrame` can inherit common functionality from BaseFrame.
+- This avoids redundancy in common window setup code and configurations for shared visual elements.
+
+### Polymorphism
+- Polymorphism allows different objects to be treated the same through a common interface while providing their own implementations.
+- For example, `RowMapper` interface allows different model types to define how database query results are converted into Java objects (in `DatabaseManager`). A `Student` and `Assignment` object can use the interface, even though each creates a different object.
+- This allows for reusability for database query isntead of manually creating a seperate query for each model.
+
+## Seperation of Responsiblities
+- `gui/` classes: Displays the frontend code, like screens, collect user input and respond to user input.
+- `model/` classes: Represent application data object and contain object behavior and functionalities.
+- `db/` classes: Manage database connections, initialization, queries and translation into Java objects.
+- `utilities` classes: Handles helper functions, like inporting/exporting csv data, and calculating grades.
+
+This allows classses to be seperated by their roles and functionalities. For example, the `Course` object stores information related to the course. The `DatabaseManager` is responsible for storing and handling course information. The GUI does not need to understand SQL commands or database connection logic. This will allow the application to be more easier to maintain and grow.
+
+### [Design Patterns](#design-patterns)
+#### Data Access Object (DAO)-Style Pattern
+- The `DatabaseManager` uses an approach to centralize database operations. It provides methods to insert, delete, update and retriving data. Other classes interact with these methods instead of executing SQL statements.
+- This seperates the database access from the rest of the application.
+
+#### Data Mapper Wrapper
+- The `RowMapper` interface converts database query results into Java objects to be used in the gui.
+- For example, a `COURSE_MAPPER` will read the ResultSet and create a `Course` object. The `STUDENT_MAPPER` will do the same, but create a `Student` object. This seperates the responsiblity of converting database records into objects from the SQL queries itself.
+
+### Model-View-Controller Design
+- It seperates the responsiblities of the user interface, application data and application operations.
+- `Model`: Classes such as `Student`, `Course`, etc. that represents Java objects for the application.
+- `View`: Swing classes such as `LoginFrame`, `AssignmentFrame`, etc. that display information and provides ability for user interaction and input.
+- `Controller`: Utilities classes and `DatabaseManager` validates data and sends queries in between the view and model.
+
+
+## [Classes](#classes)
 
 ### Screens
 
@@ -94,10 +148,18 @@ One course taught in one semester.
 
 #### Student
 
-A student enrolled in a course.
+A student object.
 
 - `firstName`, `lastName`, `email`: the student's name and email address.
 - `UIN`: the student's university ID number.
+
+
+#### Enrollment
+
+It correlates a student to a course.
+
+- `Student`: The student in a course.
+- `Course`: The course itself.
 - `notes`: notes the professor writes about the student.
 
 #### Assignment
@@ -111,9 +173,7 @@ A graded piece of work in a course.
 
 #### AssignmentType
 
-An enumeration of assignment categories. The current categories are Homework, Midterm, Final, Project, and Misc, from the design requirements. The list may change as the team settles on the final categories.
-
-<!-- TODO(Ian): the enum in the code currently has INDEPENDENT_ASSIGNMENTS, MIDTERM, FINAL, UNASSIGNED. Confirm the final list with the team. -->
+An enumeration of assignment categories. The current categories are Independent_Assignments, Midterm, Final, from the design requirements.
 
 #### Grade
 
@@ -157,6 +217,7 @@ Percentages are rounded to the nearest whole number before the lookup, so 89.5 e
 Reads CSV files of student and grade data.
 
 - `parseCsv()`: reads each row of a CSV file. A row holds a student's name, ID, and email, an assignment name, and the score as points earned out of points possible. Each row becomes `Student`, `Assignment`, and `Grade` objects, which are passed to `DatabaseManager` to be stored.
+- `exportFinalGrades()`: exports student roster in course with their final grade average and letter grade.
 
 #### DatabaseConnection
 
@@ -179,7 +240,7 @@ Saves the application's data to the database.
 
 <!-- TODO(Ian): these two methods aren't on the team diagram yet. Add them to the DatabaseManager box in draw.io and re-export the PNG. -->
 
-## Relationships
+## [Relationships](#relationships)
 
 - **A course contains its contents.** A `Course` holds many `Assignment`s, many `Grade`s, and exactly one `FinalGradeScale`. These belong to the course.
 - **Students and courses are many-to-many.** A course has many students, and a student can take more than one course.
@@ -196,7 +257,7 @@ Saves the application's data to the database.
 3. If the professor adjusts a student's final grade, the adjusted percentage is used from here on.
 4. `Course.getLetterGrade()` passes the final percentage to the course's `FinalGradeScale`, which returns the letter grade.
 
-## Screen Flow
+## [Screen Flow](#screen-flow)
 
 ```mermaid
 flowchart LR
