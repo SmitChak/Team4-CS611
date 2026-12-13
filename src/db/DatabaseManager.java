@@ -256,19 +256,22 @@ public class DatabaseManager {
         );
     }
 
+    /**
+     * Gets courses that haven't ended yet, including ones that haven't started.
+     * (Upcoming courses used to match neither this nor getPastCourses(), so they
+     * didn't show on the dashboard at all.)
+     * @return              List of current and upcoming courses.
+     */
     public static List<Course> getCurrentCourses() {
         String sql =
             "SELECT * FROM Courses " +
-            "WHERE start_date <= ? AND end_date >= ? " +
+            "WHERE end_date >= ? " +
             "ORDER BY start_date DESC";
-
-        String today = LocalDate.now().toString();
 
         return executeQuery(
             sql,
             COURSE_MAPPER,
-            today,
-            today
+            LocalDate.now().toString()
         );
     }
 

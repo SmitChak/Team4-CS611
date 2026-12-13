@@ -2,6 +2,7 @@
 ## Dashboard
 - Get current courses: `DatabaseManager.getCurrentCourses()`
     - Returns: `List<Course>`
+    - Includes courses that haven't started yet (anything that hasn't ended).
 - Get past courses: `DatabaseManager.getPastCourses()`
     - Returns: `List<Course>`
 - Update a course: `DatabaseManager.updateCourse(Course course)`
