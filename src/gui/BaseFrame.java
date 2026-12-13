@@ -119,14 +119,17 @@ public abstract class BaseFrame extends JFrame {
         // Add the Jlable to our JPanel
         headerPanel.add(logoLabel, BorderLayout.WEST);
 
+        logOutPanel = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 20, 20));
+
+        logOutPanel.setOpaque(false);
+
+        headerPanel.add(logOutPanel, BorderLayout.EAST);
         // If it is a Login Page then dont add the Logout Button else add it
         if (!hideLogout) {
-            logOutPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
-            logOutPanel.setOpaque(false);
             logOut = createButton("Log Out");
             logOut.setPreferredSize(new Dimension(120, 35));
             logOutPanel.add(logOut);
-            headerPanel.add(logOutPanel, BorderLayout.EAST);
             logOut.addActionListener(e -> {
                 dispose();
                 new LoginFrame();
@@ -167,11 +170,14 @@ public abstract class BaseFrame extends JFrame {
 
     // Create a consistently styled button.
     protected JButton createButton(String text) {
+
         JButton button = new JButton(text);
 
-        int width = Math.max(120, button.getPreferredSize().width);
+        Dimension preferred = button.getPreferredSize();
 
-        button.setPreferredSize(new Dimension(width, 35));
+        button.setPreferredSize(new Dimension(
+                Math.max(120, preferred.width + 20),
+                Math.max(35, preferred.height)));
 
         return button;
     }

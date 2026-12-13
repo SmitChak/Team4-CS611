@@ -51,7 +51,7 @@ public class AssignmentFrame extends BaseFrame {
 
     AssignmentFrame(Course course, DashboardFrame dashboardFrame) {
         super("Grading Assistant", 1200, 650);
-        createHeader("Assignments & Weights", course.getName() + " - " + course.getCourseNum(), false);
+        createHeader("Assignments & Weights", course.getName() + " - " + course.getCourseNum(), true);
         this.course = course;
         this.dashboardFrame = dashboardFrame;
         assignmentList = DatabaseManager.getAllAssignments(course);

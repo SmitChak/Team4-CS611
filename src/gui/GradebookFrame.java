@@ -58,7 +58,7 @@ public class GradebookFrame extends BaseFrame {
 
     GradebookFrame(Course course, DashboardFrame dashboardFrame) {
         super("Grading Assistant", 1280, 700);
-        createHeader("Gradebook", course.getName() + " - " + course.getCourseNum(), false);
+        createHeader("Gradebook", course.getName() + " - " + course.getCourseNum(), true);
         headerPanel = getLogoutPanel();
         this.course = course;
         this.dashboardFrame = dashboardFrame;
