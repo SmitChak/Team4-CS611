@@ -54,4 +54,12 @@ public class Assignment {
     public void setAssignmentType(AssignmentType type) {
         this.type = type;
     }
+
+    public void setAssignmentName(String assignmentName) {
+        this.assignmentName = assignmentName;
+    }
+
+    public void setMaxPoints(double maxPoints) {
+        this.maxPoints = maxPoints;
+    }
 }

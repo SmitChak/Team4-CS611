@@ -563,6 +563,57 @@ public class DatabaseManager {
         return firstOrNull(results);
     }
 
+    /**
+     * Update an existing assignment's name, max points, and type.
+     * @param assignment        The assignment to be updated (must already have an id).
+     * @return                  The # of rows updated. Else, -1 (e.g. the new name is already used in the course).
+     */
+    public static int updateAssignment(Assignment assignment) {
+
+        if (!Validator.isValidAssignment(assignment) || assignment.getAssignmentId() <= 0) {
+            System.out.println("Invalid assignment information.");
+            return -1;
+        }
+
+        String sql =
+            "UPDATE Assignments SET " +
+            "assignment_name = ?, " +
+            "max_points = ?, " +
+            "type = ? " +
+            "WHERE assignment_id = ?";
+
+        return executeUpdate(
+            sql,
+            assignment.getAssignmentName(),
+            assignment.getMaxPoints(),
+            assignment.getAssignmentType().name(),
+            assignment.getAssignmentId()
+        );
+    }
+
+    /**
+     * Delete an assignment and every student's grade for it.
+     * @param assignment        The assignment to be deleted.
+     * @return                  The # of assignments deleted (1, or 0 if it didn't exist). Else, -1.
+     */
+    public static int deleteAssignment(Assignment assignment) {
+
+        if (assignment == null || assignment.getAssignmentId() <= 0) {
+            System.out.println("Invalid assignment information.");
+            return -1;
+        }
+
+        String deleteGradeSql = "DELETE FROM Grades WHERE assignment_id = ?";
+
+        if (executeUpdate(deleteGradeSql, assignment.getAssignmentId()) < 0) {
+            System.out.println("Delete assignment " + assignment.getAssignmentName() + " failed.");
+            return -1;
+        }
+
+        String sql = "DELETE FROM Assignments WHERE assignment_id = ?";
+        return executeUpdate(sql, assignment.getAssignmentId());
+    }
+
 
     // ==========================================
     // ENROLLMENT METHODS

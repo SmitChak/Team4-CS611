@@ -15,17 +15,18 @@
 
 ## Assignments
 - Insert or update assignment: `DatabaseManager.saveAssignment(Assignment assignment)`
-    - Note: Prof can only update the assignment_type (enum).
-    - All other params must be updated thru spreadsheet.
+    - Matches on course + assignment name, so saving a name that already exists updates that assignment.
     - Return `-1` if invalid updates.
     - Else, returns `>=0`.
+- Edit an assignment (name, max points, type): `DatabaseManager.updateAssignment(Assignment assignment)`
+    - The assignment must already have an id.
+    - Return `-1` if fail (e.g. the new name is already used in the course).
 - Get all assignments for a course: `DatabaseManager.getAllAssignments(Course course)`
     - Return: `List<Assignment>`
 - Get an assignment:`DatabaseManager.getAssignment(Assignment assignment)`
     - Returns: `Assignment`
-- Delete:
-    - Note: Don't have functionality to do so, but we can add if we want.
-    - We can set instructions for prof to set assignment_type to `UNASSIGNED` if she doesn't want it to be counted towards the total.
+- Delete an assignment and all of its grades: `DatabaseManager.deleteAssignment(Assignment assignment)`
+    - Return `-1` if fail.
 - To set a different weight for assignment type: `Assignment.setAssignmentType(AssignmentType type)`
     - `void`: No response.
 

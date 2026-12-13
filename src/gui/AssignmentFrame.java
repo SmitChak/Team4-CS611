@@ -2,6 +2,7 @@ package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -17,10 +18,13 @@ import javax.swing.DefaultCellEditor;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
 
 import db.DatabaseManager;
 import models.Assignment;
@@ -29,9 +33,9 @@ import models.Course;
 import models.FinalGradeScale;
 
 /**
- * Lets the professor choose a type for each assignment and set the
- * course's letter grade scale. The category weights are set in
- * GradebookWeightFrame, which opens from the "Set Weights" button.
+ * Lets the professor add, edit and delete assignments, choose a type for
+ * each one, and set the course's letter grade scale. The category weights
+ * are set in GradebookWeightFrame, which opens from the "Set Weights" button.
  */
 public class AssignmentFrame extends BaseFrame {
 
@@ -125,17 +129,11 @@ public class AssignmentFrame extends BaseFrame {
         return panel;
     }
 
-    // Table of assignments. The type column is a dropdown.
+    // Table of assignments with Add, Edit and Delete buttons under it.
+    // The type column is a dropdown.
     JPanel createAssignmentPanel() {
-        JPanel panel = createSectionPanel("Assignment List", "Click a type to change it");
-
-        if (assignmentList.isEmpty()) {
-            JLabel emptyLabel = createLabel("No assignments have been imported yet",
-                    new Font(Font.SANS_SERIF, Font.PLAIN, 16));
-            emptyLabel.setHorizontalAlignment(JLabel.CENTER);
-            panel.add(emptyLabel, BorderLayout.CENTER);
-            return panel;
-        }
+        JPanel panel = createSectionPanel("Assignment List",
+                "Click a type to change it. Importing a CSV also adds assignments.");
 
         String[] columns = { "Assignment", "Max Points", "Assignment Type" };
         Object[][] data = new Object[assignmentList.size()][columns.length];
@@ -152,6 +150,9 @@ public class AssignmentFrame extends BaseFrame {
         JComboBox<AssignmentType> typeDropdown = new JComboBox<>(AssignmentType.values());
         assignmentTable.getColumnModel().getColumn(2).setCellEditor(new DefaultCellEditor(typeDropdown));
 
+        // One row at a time, so Edit and Delete know which assignment to use
+        assignmentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
         // Give the assignment names the most room
         assignmentTable.getColumnModel().getColumn(0).setPreferredWidth(260);
         assignmentTable.getColumnModel().getColumn(1).setPreferredWidth(90);
@@ -162,7 +163,194 @@ public class AssignmentFrame extends BaseFrame {
         assignmentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 15));
 
         panel.add(new JScrollPane(assignmentTable), BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        buttonPanel.setOpaque(false);
+
+        JButton addButton = createButton("Add Assignment");
+        addButton.addActionListener(e -> {
+            showAddForm();
+        });
+
+        JButton editButton = createButton("Edit");
+        editButton.addActionListener(e -> {
+            showEditForm();
+        });
+
+        JButton deleteButton = createButton("Delete");
+        deleteButton.addActionListener(e -> {
+            confirmDelete();
+        });
+
+        buttonPanel.add(addButton);
+        buttonPanel.add(editButton);
+        buttonPanel.add(deleteButton);
+        panel.add(buttonPanel, BorderLayout.SOUTH);
         return panel;
+    }
+
+    // Asks for a new assignment's details, then adds it
+    void showAddForm() {
+        stopEditing();
+        AssignmentForm form = new AssignmentForm("", "", AssignmentType.UNASSIGNED);
+
+        // Keep showing the form until it's filled in correctly or cancelled
+        while (form.show(this, "Add Assignment")) {
+            String error = addAssignment(form.getName(), form.getMaxPoints(), form.getType());
+            if (error == null) {
+                showOk("Added " + form.getName().trim() + ".");
+                return;
+            }
+            JOptionPane.showMessageDialog(this, error, "Add Assignment", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    // Shows the selected assignment's details so they can be changed
+    void showEditForm() {
+        stopEditing();
+        int row = assignmentTable.getSelectedRow();
+        if (row == -1) {
+            showError("Select an assignment to edit.");
+            return;
+        }
+
+        Assignment assignment = assignmentList.get(row);
+        AssignmentForm form = new AssignmentForm(assignment.getAssignmentName(),
+                formatNumber(assignment.getMaxPoints()), (AssignmentType) assignmentTable.getValueAt(row, 2));
+
+        while (form.show(this, "Edit Assignment")) {
+            String error = editAssignment(row, form.getName(), form.getMaxPoints(), form.getType());
+            if (error == null) {
+                showOk("Saved changes to " + assignment.getAssignmentName() + ".");
+                return;
+            }
+            JOptionPane.showMessageDialog(this, error, "Edit Assignment", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    // Asks before deleting the selected assignment, since its grades go too
+    void confirmDelete() {
+        stopEditing();
+        int row = assignmentTable.getSelectedRow();
+        if (row == -1) {
+            showError("Select an assignment to delete.");
+            return;
+        }
+
+        String name = assignmentList.get(row).getAssignmentName();
+        int choice = JOptionPane.showConfirmDialog(this,
+                "Delete \"" + name + "\"?\nEvery student's grade for it will be deleted too.",
+                "Delete Assignment", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        String error = deleteAssignment(row);
+        if (error == null) {
+            showOk("Deleted " + name + ".");
+        } else {
+            showError(error);
+        }
+    }
+
+    // Adds a new assignment to the course and the table.
+    // Returns an error message, or null if it worked.
+    String addAssignment(String name, String maxPointsText, AssignmentType type) {
+        String error = checkAssignment(name, maxPointsText, null);
+        if (error != null) {
+            return error;
+        }
+
+        Assignment assignment = new Assignment(name.trim(), course, Double.parseDouble(maxPointsText.trim()));
+        assignment.setAssignmentType(type);
+
+        if (DatabaseManager.saveAssignment(assignment) <= 0) {
+            return "The assignment could not be saved. See the console for details.";
+        }
+
+        assignmentList.add(assignment);
+        getTableModel().addRow(new Object[] {
+                assignment.getAssignmentName(), formatNumber(assignment.getMaxPoints()), type });
+        return null;
+    }
+
+    // Changes the assignment in the given row.
+    // Returns an error message, or null if it worked.
+    String editAssignment(int row, String name, String maxPointsText, AssignmentType type) {
+        Assignment assignment = assignmentList.get(row);
+        String error = checkAssignment(name, maxPointsText, assignment);
+        if (error != null) {
+            return error;
+        }
+
+        // Keep the old values in case the save fails
+        String oldName = assignment.getAssignmentName();
+        double oldMaxPoints = assignment.getMaxPoints();
+        AssignmentType oldType = assignment.getAssignmentType();
+
+        assignment.setAssignmentName(name.trim());
+        assignment.setMaxPoints(Double.parseDouble(maxPointsText.trim()));
+        assignment.setAssignmentType(type);
+
+        if (DatabaseManager.updateAssignment(assignment) <= 0) {
+            assignment.setAssignmentName(oldName);
+            assignment.setMaxPoints(oldMaxPoints);
+            assignment.setAssignmentType(oldType);
+            return "The changes could not be saved. See the console for details.";
+        }
+
+        DefaultTableModel model = getTableModel();
+        model.setValueAt(assignment.getAssignmentName(), row, 0);
+        model.setValueAt(formatNumber(assignment.getMaxPoints()), row, 1);
+        model.setValueAt(type, row, 2);
+        return null;
+    }
+
+    // Deletes the assignment in the given row, along with its grades.
+    // Returns an error message, or null if it worked.
+    String deleteAssignment(int row) {
+        Assignment assignment = assignmentList.get(row);
+
+        if (DatabaseManager.deleteAssignment(assignment) < 0) {
+            return "The assignment could not be deleted. See the console for details.";
+        }
+
+        assignmentList.remove(row);
+        getTableModel().removeRow(row);
+        return null;
+    }
+
+    // Checks the name and max points typed into the form.
+    // Returns an error message, or null if they're fine.
+    // "editing" is the assignment being edited (null when adding), so it
+    // doesn't count as a duplicate of itself.
+    String checkAssignment(String name, String maxPointsText, Assignment editing) {
+        if (name == null || name.trim().isEmpty()) {
+            return "Enter a name.";
+        }
+
+        for (Assignment other : assignmentList) {
+            if (other != editing && other.getAssignmentName().equalsIgnoreCase(name.trim())) {
+                return "This course already has an assignment called " + other.getAssignmentName() + ".";
+            }
+        }
+
+        double maxPoints;
+        try {
+            maxPoints = Double.parseDouble(maxPointsText.trim());
+        } catch (NumberFormatException e) {
+            return "Max points needs a number.";
+        }
+
+        if (!Double.isFinite(maxPoints) || maxPoints <= 0) {
+            return "Max points must be more than 0.";
+        }
+
+        return null;
+    }
+
+    DefaultTableModel getTableModel() {
+        return (DefaultTableModel) assignmentTable.getModel();
     }
 
     // One row per letter: the letter, its minimum percentage, and the grades it covers
@@ -304,10 +492,6 @@ public class AssignmentFrame extends BaseFrame {
 
     // Saves each assignment whose type was changed. Returns how many failed.
     int saveAssignmentTypes() {
-        if (assignmentTable == null) {
-            return 0;
-        }
-
         int failed = 0;
         for (int i = 0; i < assignmentList.size(); i++) {
             Assignment assignment = assignmentList.get(i);
@@ -346,5 +530,45 @@ public class AssignmentFrame extends BaseFrame {
             return String.valueOf((long) value);
         }
         return String.valueOf(value);
+    }
+
+    // The name / max points / type form used by Add and Edit
+    private static class AssignmentForm {
+        private JTextField nameField = new JTextField(20);
+        private JTextField maxPointsField = new JTextField(20);
+        private JComboBox<AssignmentType> typeDropdown = new JComboBox<>(AssignmentType.values());
+        private JPanel panel = new JPanel(new GridLayout(0, 2, 10, 8));
+
+        AssignmentForm(String name, String maxPoints, AssignmentType type) {
+            nameField.setText(name);
+            maxPointsField.setText(maxPoints);
+            typeDropdown.setSelectedItem(type);
+
+            panel.add(new JLabel("Name"));
+            panel.add(nameField);
+            panel.add(new JLabel("Max Points"));
+            panel.add(maxPointsField);
+            panel.add(new JLabel("Assignment Type"));
+            panel.add(typeDropdown);
+        }
+
+        // Shows the form. Returns true if OK was clicked.
+        boolean show(Component parent, String title) {
+            int choice = JOptionPane.showConfirmDialog(parent, panel, title,
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            return choice == JOptionPane.OK_OPTION;
+        }
+
+        String getName() {
+            return nameField.getText();
+        }
+
+        String getMaxPoints() {
+            return maxPointsField.getText();
+        }
+
+        AssignmentType getType() {
+            return (AssignmentType) typeDropdown.getSelectedItem();
+        }
     }
 }

@@ -21,14 +21,15 @@ import models.Assignment;
 import models.AssignmentType;
 import models.Course;
 import models.FinalGradeScale;
+import models.Grade;
 import models.GradebookWeight;
 import models.Student;
 import utilities.FileLoader;
 import utilities.GradeCalculator;
 
 /**
- * Used to test the Assignments & Weights screens and the gradebook's Letter
- * Grade column.
+ * Used to test the Assignments & Weights screens (including adding, editing
+ * and deleting assignments) and the gradebook's Letter Grade column.
  * Opens the real windows and changes them from code, as if someone were
  * clicking.
  * Run it from the project folder, like Main. It needs a desktop because it
@@ -66,6 +67,8 @@ public class AssignmentFrameTest {
             testAssignmentFrame(course);
             testLetterGrades(course);
             testEmptyCourse(emptyCourse);
+            testAddEditDelete(emptyCourse);
+            testDeleteWithGrades(course);
             testWeightFrame(course);
         } finally {
             // Put the real database back
@@ -190,10 +193,103 @@ public class AssignmentFrameTest {
     // A course with no assignments yet
     static void testEmptyCourse(Course emptyCourse) throws Exception {
         AssignmentFrame frame = onScreen(() -> new AssignmentFrame(emptyCourse, null));
-        check("course with no assignments shows no table", frame.assignmentTable == null);
+        check("course with no assignments shows an empty list", frame.assignmentTable.getRowCount() == 0);
         doOnScreen(() -> frame.save());
         check("course with no assignments can still save its scale", frame.statusLabel.getText().equals("Saved."));
         doOnScreen(() -> frame.dispose());
+    }
+
+    // Adding, editing and deleting assignments by hand
+    static void testAddEditDelete(Course course) throws Exception {
+        AssignmentFrame frame = onScreen(() -> new AssignmentFrame(course, null));
+        String[] error = new String[1];
+
+        // Add
+        doOnScreen(() -> error[0] = frame.addAssignment("Homework 1", "10", AssignmentType.INDEPENDENT_ASSIGNMENTS));
+        check("add works", error[0] == null && frame.assignmentTable.getRowCount() == 1);
+        Assignment added = findInDatabase(course, "Homework 1");
+        check("added assignment is in the database with its max points and type",
+                added != null && added.getMaxPoints() == 10.0
+                && added.getAssignmentType() == AssignmentType.INDEPENDENT_ASSIGNMENTS);
+
+        // Mistakes are refused
+        doOnScreen(() -> error[0] = frame.addAssignment("homework 1", "10", AssignmentType.UNASSIGNED));
+        check("a name that's already used is refused", error[0] != null && error[0].startsWith("This course already has"));
+        doOnScreen(() -> error[0] = frame.addAssignment("  ", "10", AssignmentType.UNASSIGNED));
+        check("a blank name is refused", "Enter a name.".equals(error[0]));
+        doOnScreen(() -> error[0] = frame.addAssignment("Homework 2", "abc", AssignmentType.UNASSIGNED));
+        check("max points that isn't a number is refused", "Max points needs a number.".equals(error[0]));
+        doOnScreen(() -> error[0] = frame.addAssignment("Homework 2", "0", AssignmentType.UNASSIGNED));
+        check("max points of 0 is refused", "Max points must be more than 0.".equals(error[0]));
+        check("refused adds don't add rows", frame.assignmentTable.getRowCount() == 1);
+
+        doOnScreen(() -> error[0] = frame.addAssignment("Homework 2", "20", AssignmentType.MIDTERM));
+        check("second add works", error[0] == null && frame.assignmentTable.getRowCount() == 2);
+
+        // Edit
+        doOnScreen(() -> error[0] = frame.editAssignment(0, "Homework 1 (revised)", "15", AssignmentType.FINAL));
+        Assignment edited = findInDatabase(course, "Homework 1 (revised)");
+        check("edit works", error[0] == null);
+        check("edit is saved: new name, max points 15, FINAL",
+                edited != null && edited.getMaxPoints() == 15.0 && edited.getAssignmentType() == AssignmentType.FINAL
+                && findInDatabase(course, "Homework 1") == null);
+        check("edit updates the table row",
+                frame.assignmentTable.getValueAt(0, 0).equals("Homework 1 (revised)")
+                && frame.assignmentTable.getValueAt(0, 1).equals("15")
+                && frame.assignmentTable.getValueAt(0, 2) == AssignmentType.FINAL);
+
+        doOnScreen(() -> error[0] = frame.editAssignment(0, "Homework 2", "15", AssignmentType.FINAL));
+        check("renaming to another assignment's name is refused",
+                error[0] != null && findInDatabase(course, "Homework 1 (revised)") != null);
+        doOnScreen(() -> error[0] = frame.editAssignment(0, "Homework 1 (revised)", "25", AssignmentType.FINAL));
+        check("keeping the same name while editing is fine",
+                error[0] == null && findInDatabase(course, "Homework 1 (revised)").getMaxPoints() == 25.0);
+
+        // Edit and Delete need a selected row
+        doOnScreen(() -> {
+            frame.assignmentTable.clearSelection();
+            frame.showEditForm();
+        });
+        check("Edit with nothing selected asks you to select one",
+                frame.statusLabel.getText().equals("Select an assignment to edit."));
+        doOnScreen(() -> frame.confirmDelete());
+        check("Delete with nothing selected asks you to select one",
+                frame.statusLabel.getText().equals("Select an assignment to delete."));
+
+        // Delete
+        doOnScreen(() -> error[0] = frame.deleteAssignment(1));
+        check("delete works", error[0] == null && frame.assignmentTable.getRowCount() == 1);
+        check("deleted assignment is gone from the database", findInDatabase(course, "Homework 2") == null);
+        doOnScreen(() -> frame.dispose());
+
+        // Changes are still there when the screen is opened again
+        AssignmentFrame reopened = onScreen(() -> new AssignmentFrame(course, null));
+        check("reopening shows the saved list",
+                reopened.assignmentTable.getRowCount() == 1
+                && reopened.assignmentTable.getValueAt(0, 0).equals("Homework 1 (revised)"));
+        doOnScreen(() -> reopened.dispose());
+    }
+
+    // Deleting an assignment that has grades also deletes its grades
+    static void testDeleteWithGrades(Course course) throws Exception {
+        AssignmentFrame frame = onScreen(() -> new AssignmentFrame(course, null));
+        String name = (String) frame.assignmentTable.getValueAt(0, 0);
+        int assignmentId = findInDatabase(course, name).getAssignmentId();
+        int before = countGrades(course, assignmentId);
+        int assignmentsBefore = DatabaseManager.getAllAssignments(course).size();
+
+        String[] error = new String[1];
+        doOnScreen(() -> error[0] = frame.deleteAssignment(0));
+        check("deleting an assignment with grades works", error[0] == null && before > 0);
+        check("its grades are deleted too", countGrades(course, assignmentId) == 0);
+        check("the other assignments are still there",
+                DatabaseManager.getAllAssignments(course).size() == assignmentsBefore - 1);
+        doOnScreen(() -> frame.dispose());
+
+        GradebookFrame gradebook = onScreen(() -> new GradebookFrame(course, null));
+        check("gradebook drops the deleted assignment's column",
+                gradebook.studentTable.getColumnCount() == assignmentsBefore - 1 + 4);
+        doOnScreen(() -> gradebook.dispose());
     }
 
     // The Set Weights screen
@@ -237,6 +333,29 @@ public class AssignmentFrameTest {
         for (int i = 0; i < weights.length; i++) {
             frame.weightTable.setValueAt(weights[i], i, 1);
         }
+    }
+
+    // Looks up an assignment in the database by name, or null if it isn't there
+    static Assignment findInDatabase(Course course, String assignmentName) {
+        for (Assignment assignment : DatabaseManager.getAllAssignments(course)) {
+            if (assignment.getAssignmentName().equals(assignmentName)) {
+                return assignment;
+            }
+        }
+        return null;
+    }
+
+    // Counts the students who have a grade for an assignment
+    static int countGrades(Course course, int assignmentId) {
+        int count = 0;
+        for (Student student : DatabaseManager.getAllStudents(course)) {
+            for (Grade grade : DatabaseManager.getGradesForStudentInCourse(student, course)) {
+                if (grade.getAssignment().getAssignmentId() == assignmentId) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     // Looks up an assignment's type in the database
