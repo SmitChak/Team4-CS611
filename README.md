@@ -10,6 +10,7 @@ A Java-based grading application built with **Java Swing** and **SQLite**. The a
    - [macOS / Linux](#macos--linux)
 4. [Database](#database)
 5. [CSV Import and Export](#csv-import-and-export)
+6. [Final Presentation](https://docs.google.com/presentation/d/16lCKR-QJS6Q4c3_-bbtppBKDiKYk6JGf_KwQer-HSAI/edit?slide=id.p1#slide=id.p1)
 
 ## [Project Structure](#project-structure)
 ```text
