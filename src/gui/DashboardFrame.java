@@ -24,6 +24,7 @@ import javax.swing.ToolTipManager;
 import db.DatabaseManager;
 import models.Course;
 import utilities.GradeCalculator;
+import utilities.GradeDistribution;
 
 import java.awt.Dimension;
 
@@ -246,14 +247,26 @@ public class DashboardFrame extends BaseFrame {
                 String.format("Class Average: %.2f%%", classAvg),
                 new Font(Font.SANS_SERIF, Font.PLAIN, 15));
 
+        // Course details on the left, grade distribution chart on the right
+        JPanel detailsPanel = new JPanel();
+        detailsPanel.setLayout(new BoxLayout(detailsPanel, BoxLayout.Y_AXIS));
+        detailsPanel.setOpaque(false);
+        detailsPanel.add(dateLabel);
+        detailsPanel.add(Box.createVerticalStrut(20));
+        detailsPanel.add(studentCountLabel);
+        detailsPanel.add(assignmentNumLabel);
+        detailsPanel.add(classAvergLabel);
+
+        JPanel detailsAndChartPanel = new JPanel(new BorderLayout(15, 0));
+        detailsAndChartPanel.setOpaque(false);
+        detailsAndChartPanel.setAlignmentX(LEFT_ALIGNMENT);
+        detailsAndChartPanel.add(detailsPanel, BorderLayout.WEST);
+        detailsAndChartPanel.add(new GradeDistributionChart(GradeDistribution.forCourse(course)), BorderLayout.CENTER);
+
         cardPanel.setPreferredSize(new Dimension(540, 250));
         cardPanel.add(courseLabel);
-        cardPanel.add(Box.createVerticalStrut(20));
-        cardPanel.add(dateLabel);
-        cardPanel.add(Box.createVerticalStrut(40));
-        cardPanel.add(studentCountLabel);
-        cardPanel.add(assignmentNumLabel);
-        cardPanel.add(classAvergLabel);
+        cardPanel.add(Box.createVerticalStrut(10));
+        cardPanel.add(detailsAndChartPanel);
 
         JPanel courseActionPanel = new JPanel();
 
