@@ -20,6 +20,10 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
+REM Copy image resources into bin
+if exist src\icons (
+    xcopy /E /I /Y src\icons bin\icons
+)
 
 REM Run application
 echo.

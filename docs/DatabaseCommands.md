@@ -45,6 +45,8 @@
     - Note: I'm not sure if this is necessary. Might not need(???)
 - Update student notes: `DatabaseManager.saveEnrollment(Enrollment enrollment)`
     - Return `-1` if fail.
+- Delete a student from a course: `DatabaseManager.deleteStudentFromCourse(Enrollment enrollment)`
+    - Return `-1` if fail.
 
 ## Grades
 - Update grade: `DatabaseManager.saveGrade(Grade grade)`
